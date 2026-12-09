@@ -197,9 +197,6 @@ const createGroupChat = async (
     payload: { groupName: string; groupAvatar?: string; members: string[] },
     file: Express.Multer.File | undefined
 ) => {
-    if (!payload.members || payload.members.length < 2) {
-        throw new AppError(httpStatus.BAD_REQUEST, "At least 2 members are required to create a group");
-    }
 
     // Combine creator with the members list and remove duplicates
     const allMembers = [...new Set([creatorId, ...payload.members])];
