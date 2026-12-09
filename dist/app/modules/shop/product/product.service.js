@@ -22,6 +22,8 @@ const sendImageToCloudinary_1 = require("../../../utils/sendImageToCloudinary");
 const infinitePaginate_1 = require("../../../utils/infinitePaginate");
 const auth_model_1 = require("../../auth/auth.model");
 const deleteImageFromCloudinary_1 = require("../../../utils/deleteImageFromCloudinary");
+const categories_services_1 = require("../../categories/categories.services");
+const categories_model_1 = __importDefault(require("../../categories/categories.model"));
 const addProduct = (userId, payload, files) => __awaiter(void 0, void 0, void 0, function* () {
     const user = yield auth_model_1.User.findById(userId).lean();
     // Checking if vendor is approved or not
@@ -44,6 +46,15 @@ const addProduct = (userId, payload, files) => __awaiter(void 0, void 0, void 0,
         imageUrls = yield Promise.all(uploads);
     }
     const product = yield product_model_1.default.create(Object.assign(Object.assign({}, payload), { imageUrls, addedBy: userId }));
+    const category = yield categories_model_1.default.findOne({ category: payload === null || payload === void 0 ? void 0 : payload.category });
+    if (!category) {
+        const categoryPayload = {
+            category: payload === null || payload === void 0 ? void 0 : payload.category,
+            areaName: "Product"
+        };
+        yield categories_services_1.CategoryServices.addCategory(categoryPayload);
+    }
+    ;
     return product;
 });
 /* Get All Products */
