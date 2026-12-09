@@ -8,7 +8,7 @@ const router = express.Router();
 // Add category (admin only)
 router.post(
   "/add",
-  auth(UserRole.admin, UserRole.moderator),
+  auth(UserRole.admin, UserRole.moderator, UserRole.user),
   CategoryController.addCategory
 );
 

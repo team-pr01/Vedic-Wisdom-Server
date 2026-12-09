@@ -10,7 +10,7 @@ const auth_1 = __importDefault(require("../../middlewares/auth"));
 const auth_constants_1 = require("../auth/auth.constants");
 const router = express_1.default.Router();
 // Add category (admin only)
-router.post("/add", (0, auth_1.default)(auth_constants_1.UserRole.admin, auth_constants_1.UserRole.moderator), categories_controller_1.CategoryController.addCategory);
+router.post("/add", (0, auth_1.default)(auth_constants_1.UserRole.admin, auth_constants_1.UserRole.moderator, auth_constants_1.UserRole.user), categories_controller_1.CategoryController.addCategory);
 // Get all categories
 router.get("/:areaName", categories_controller_1.CategoryController.getAllCategoriesByAreaName);
 // Get a single category by ID

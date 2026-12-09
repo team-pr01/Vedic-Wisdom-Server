@@ -7,6 +7,8 @@ import { sendImageToCloudinary } from "../../../utils/sendImageToCloudinary";
 import { infinitePaginate } from "../../../utils/infinitePaginate";
 import { User } from "../../auth/auth.model";
 import { deleteImageFromCloudinary } from "../../../utils/deleteImageFromCloudinary";
+import { CategoryServices } from "../../categories/categories.services";
+import Categories from "../../categories/categories.model";
 
 const addProduct = async (
     userId: any,
@@ -47,6 +49,15 @@ const addProduct = async (
         imageUrls,
         addedBy: userId,
     });
+
+    const category = await Categories.findOne({ category: payload?.category });
+    if (!category) {
+        const categoryPayload = {
+            category: payload?.category,
+            areaName: "Product"
+        };
+        await CategoryServices.addCategory(categoryPayload);
+    };
 
     return product;
 };
@@ -109,7 +120,7 @@ const getMyProducts = async (
         addedBy: userId,
     };
 
-     if (filters.category) {
+    if (filters.category) {
         query.category = filters.category;
     }
 
@@ -123,22 +134,22 @@ const getMyProducts = async (
 };
 
 const incrementProductClick = async (productId: string) => {
-  const result = await Product.findByIdAndUpdate(
-    productId,
-    {
-      $inc: { totalClicks: 1 }, 
-    },
-    { 
-      new: true,
-      select: "totalClicks"
+    const result = await Product.findByIdAndUpdate(
+        productId,
+        {
+            $inc: { totalClicks: 1 },
+        },
+        {
+            new: true,
+            select: "totalClicks"
+        }
+    );
+
+    if (!result) {
+        throw new AppError(httpStatus.NOT_FOUND, "Product not found");
     }
-  );
 
-  if (!result) {
-    throw new AppError(httpStatus.NOT_FOUND, "Product not found");
-  }
-
-  return result;
+    return result;
 };
 
 

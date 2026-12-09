@@ -168,9 +168,6 @@ const getMyInbox = (userId) => __awaiter(void 0, void 0, void 0, function* () {
     return formattedInbox.filter((chat) => chat !== null);
 });
 const createGroupChat = (creatorId, payload, file) => __awaiter(void 0, void 0, void 0, function* () {
-    if (!payload.members || payload.members.length < 2) {
-        throw new AppError_1.default(http_status_1.default.BAD_REQUEST, "At least 2 members are required to create a group");
-    }
     // Combine creator with the members list and remove duplicates
     const allMembers = [...new Set([creatorId, ...payload.members])];
     // Validation: Ensure creator is connected to all members (has a 1-on-1 chat)
