@@ -26,8 +26,18 @@ const addHeroBanner = (file) => __awaiter(void 0, void 0, void 0, function* () {
     }
     const imageName = `hero-banner-${Date.now()}`;
     const path = file.path;
+    // 1. Upload image to Cloudinary
     const { secure_url } = yield (0, sendImageToCloudinary_1.sendImageToCloudinary)(imageName, path);
-    const result = yield heroBanner_model_1.HeroBanner.create({ imageUrl: secure_url });
+    // 2. Find the banner with the highest order
+    // Sort by 'order' in descending order to get the highest number first
+    const lastBanner = yield heroBanner_model_1.HeroBanner.findOne().sort({ order: -1 });
+    // 3. Calculate the new order
+    const nextOrder = lastBanner ? lastBanner.order + 1 : 1;
+    // 4. Create the new banner with the calculated order
+    const result = yield heroBanner_model_1.HeroBanner.create({
+        imageUrl: secure_url,
+        order: nextOrder,
+    });
     return result;
 });
 // Get all active banners (for App)
