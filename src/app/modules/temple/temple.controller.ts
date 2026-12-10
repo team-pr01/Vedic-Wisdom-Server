@@ -80,6 +80,44 @@ const getAllTemples = catchAsync(async (req, res) => {
     });
 });
 
+const getAllCategorizedTemples = catchAsync(async (req, res) => {
+    const {
+        keyword,
+        country,
+        city,
+        area,
+        category,
+        status,
+        skip = "0",
+        limit = "10",
+    } = req.query;
+
+    const filters = {
+        keyword: keyword as string,
+        country: country as string,
+        city: city as string,
+        area: area as string,
+        category: category as string,
+        status: status as string,
+    };
+
+    const result = await TempleServices.getAllCategorizedTemples(
+        filters,
+        Number(skip),
+        Number(limit)
+    );
+
+    sendResponse(res, {
+        statusCode: 200,
+        success: true,
+        message: "Categorized temples retrieved successfully",
+        data: {
+            categorizedTemples: result.data,
+            meta: result.meta,
+        },
+    });
+});
+
 /* ---------------- GET SINGLE ---------------- */
 const getSingleTempleById = catchAsync(async (req, res) => {
     const result = await TempleServices.getSingleTempleById(
@@ -218,6 +256,7 @@ const deleteEvent = catchAsync(async (req, res) => {
 export const TempleController = {
     addTemple,
     getAllTemples,
+    getAllCategorizedTemples,
     getSingleTempleById,
     updateTemple,
     updateTempleStatus,

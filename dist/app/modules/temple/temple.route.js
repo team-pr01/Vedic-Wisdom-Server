@@ -15,6 +15,7 @@ router.post("/add", (0, auth_1.default)(auth_constants_1.UserRole.admin, auth_co
 temple_controller_1.TempleController.addTemple);
 /* ---------------- GET ALL (INFINITE SCROLL) ---------------- */
 router.get("/", temple_controller_1.TempleController.getAllTemples);
+router.get("/categorized", temple_controller_1.TempleController.getAllCategorizedTemples);
 /* ---------------- GET SINGLE ---------------- */
 router.get("/:templeId", temple_controller_1.TempleController.getSingleTempleById);
 /* ---------------- UPDATE TEMPLE ---------------- */

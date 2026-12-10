@@ -62,6 +62,27 @@ const getAllTemples = (0, catchAsync_1.default)((req, res) => __awaiter(void 0, 
         },
     });
 }));
+const getAllCategorizedTemples = (0, catchAsync_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
+    const { keyword, country, city, area, category, status, skip = "0", limit = "10", } = req.query;
+    const filters = {
+        keyword: keyword,
+        country: country,
+        city: city,
+        area: area,
+        category: category,
+        status: status,
+    };
+    const result = yield temple_service_1.TempleServices.getAllCategorizedTemples(filters, Number(skip), Number(limit));
+    (0, sendResponse_1.default)(res, {
+        statusCode: 200,
+        success: true,
+        message: "Categorized temples retrieved successfully",
+        data: {
+            categorizedTemples: result.data,
+            meta: result.meta,
+        },
+    });
+}));
 /* ---------------- GET SINGLE ---------------- */
 const getSingleTempleById = (0, catchAsync_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
     const result = yield temple_service_1.TempleServices.getSingleTempleById(req.params.templeId);
@@ -143,6 +164,7 @@ const deleteEvent = (0, catchAsync_1.default)((req, res) => __awaiter(void 0, vo
 exports.TempleController = {
     addTemple,
     getAllTemples,
+    getAllCategorizedTemples,
     getSingleTempleById,
     updateTemple,
     updateTempleStatus,

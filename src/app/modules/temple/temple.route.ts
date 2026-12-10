@@ -17,6 +17,11 @@ router.post(
 /* ---------------- GET ALL (INFINITE SCROLL) ---------------- */
 router.get("/", TempleController.getAllTemples);
 
+router.get(
+    "/categorized",
+    TempleController.getAllCategorizedTemples
+);
+
 /* ---------------- GET SINGLE ---------------- */
 router.get("/:templeId", TempleController.getSingleTempleById);
 
