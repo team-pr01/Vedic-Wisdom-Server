@@ -14,9 +14,22 @@ const addHeroBanner = async (file: Express.Multer.File | undefined) => {
   const imageName = `hero-banner-${Date.now()}`;
   const path = file.path;
 
+  // 1. Upload image to Cloudinary
   const { secure_url } = await sendImageToCloudinary(imageName, path);
 
-  const result = await HeroBanner.create({ imageUrl: secure_url });
+  // 2. Find the banner with the highest order
+  // Sort by 'order' in descending order to get the highest number first
+  const lastBanner = await HeroBanner.findOne().sort({ order: -1 });
+
+  // 3. Calculate the new order
+  const nextOrder = lastBanner ? lastBanner.order + 1 : 1;
+
+  // 4. Create the new banner with the calculated order
+  const result = await HeroBanner.create({
+    imageUrl: secure_url,
+    order: nextOrder,
+  });
+
   return result;
 };
 
