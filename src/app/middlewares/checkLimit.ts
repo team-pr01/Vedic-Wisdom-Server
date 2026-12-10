@@ -46,7 +46,7 @@ export const checkAiChatLimit = async (
     });
   }
 
-  // ✅ Increase count (atomic update)
+  // Increase count (atomic update)
   await User.findOneAndUpdate(
     { _id: user._id },
     {

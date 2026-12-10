@@ -28,7 +28,7 @@ const sendNotificationToMultipleUsers = (userIds, title, message, data) => __awa
         message,
         data,
     });
-    // ✅ Get the initialized IO instance
+    // Get the initialized IO instance
     const io = (0, socket_1.getIO)();
     // 3️⃣ Emit socket event ONLY to intended users
     users.forEach((user) => {

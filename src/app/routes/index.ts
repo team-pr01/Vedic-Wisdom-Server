@@ -42,6 +42,7 @@ import { ShopBannerRoutes } from "../modules/shop/shopBanner/shopBanner.routes";
 import { QuizProgressRoutes } from "../modules/quiz/quizProgress/quizProgress.routes";
 import { MessageRoutes } from "../modules/conversation/message/message.route";
 import { ReportRoutes } from "../modules/conversation/report/report.route";
+import { HeroBannerRoutes } from "../modules/heroBanner/heroBanner.route";
 
 const router = Router();
 
@@ -57,6 +58,10 @@ const moduleRoutes = [
   {
     path: "/user",
     route: UserRoutes,
+  },
+  {
+    path: "/hero-banner",
+    route: HeroBannerRoutes,
   },
   {
     path: "/temple",

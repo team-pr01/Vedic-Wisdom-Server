@@ -157,11 +157,11 @@ const deleteJob = (jobId, userId, userRole) => __awaiter(void 0, void 0, void 0,
     if (!existing) {
         throw new AppError_1.default(http_status_1.default.NOT_FOUND, "Job not found");
     }
-    // ✅ Admin & Moderator can delete any job
+    // Admin & Moderator can delete any job
     if (userRole === "admin" || userRole === "moderator") {
         return yield job_model_1.default.findByIdAndDelete(jobId);
     }
-    // ✅ Normal user → only own job
+    // Normal user → only own job
     if (existing.postedBy.toString() !== userId) {
         throw new AppError_1.default(http_status_1.default.FORBIDDEN, "You are not allowed to delete this job");
     }

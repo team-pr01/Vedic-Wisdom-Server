@@ -78,7 +78,7 @@ const initiatePayment = (userId, packageId) => __awaiter(void 0, void 0, void 0,
                 "Content-Type": "application/x-www-form-urlencoded",
             },
         });
-        // ✅ Check response
+        // Check response
         if (response.data && response.data.status === "SUCCESS") {
             return {
                 transactionId: transactionId,
@@ -92,7 +92,7 @@ const initiatePayment = (userId, packageId) => __awaiter(void 0, void 0, void 0,
         }
     }
     catch (error) {
-        // ✅ Check if error contains success response
+        // Check if error contains success response
         if (((_c = (_b = error.response) === null || _b === void 0 ? void 0 : _b.data) === null || _c === void 0 ? void 0 : _c.status) === "SUCCESS") {
             return {
                 transactionId: transactionId,

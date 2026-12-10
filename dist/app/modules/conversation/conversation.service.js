@@ -130,7 +130,7 @@ const getMyInbox = (userId) => __awaiter(void 0, void 0, void 0, function* () {
         }
         const hasLeft = convo.isGroup && ((_d = convo.leftMembers) === null || _d === void 0 ? void 0 : _d.some((id) => id && id.toString() === userId.toString()));
         const groupMemberCount = convo.isGroup ? convo.members.length : 0;
-        // ✅ 1. Fix the Text Logic
+        // 1. Fix the Text Logic
         let lastMessageText = ((_e = convo.lastMessage) === null || _e === void 0 ? void 0 : _e.text) || "";
         // Convert the deletedFor array to strings so we can compare accurately
         const deletedForStrings = ((_g = (_f = convo.lastMessage) === null || _f === void 0 ? void 0 : _f.deletedFor) === null || _g === void 0 ? void 0 : _g.map((id) => id.toString())) || [];
@@ -361,7 +361,7 @@ const leaveGroup = (conversationId, userId) => __awaiter(void 0, void 0, void 0,
     if (!conversation || !conversation.isGroup) {
         throw new AppError_1.default(http_status_1.default.BAD_REQUEST, "Not a valid group");
     }
-    // ✅ 1. Remove user from members and admins, but add to leftMembers for history
+    // 1. Remove user from members and admins, but add to leftMembers for history
     yield conversation_model_1.Conversation.findByIdAndUpdate(conversationId, {
         $pull: {
             members: new mongoose_1.Types.ObjectId(userId),
@@ -389,7 +389,7 @@ const leaveGroup = (conversationId, userId) => __awaiter(void 0, void 0, void 0,
     }
     // 5. Tell the leaving user's frontend to leave the socket room
     io.to(userId.toString()).emit("leaveSocketRoom", conversationId);
-    // 6. ✅ Emit an event to update the member list for everyone else
+    // 6. Emit an event to update the member list for everyone else
     const updatedConversation = yield conversation_model_1.Conversation.findById(conversationId);
     io.to(conversationId).emit("groupMembersUpdated", updatedConversation);
     return { success: true, message: "You left the group" };

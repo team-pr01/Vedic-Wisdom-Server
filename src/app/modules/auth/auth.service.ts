@@ -25,7 +25,7 @@ const socialLogin = async (idToken: string, provider: 'google' | 'apple') => {
 
     // 1. Verify the ID token based on the provider
     if (provider === 'google') {
-      // ✅ Use Google Auth Library for Google tokens
+      // Use Google Auth Library for Google tokens
       const ticket = await googleClient.verifyIdToken({
         idToken,
         audience: process.env.GOOGLE_CLIENT_ID,
@@ -38,7 +38,7 @@ const socialLogin = async (idToken: string, provider: 'google' | 'apple') => {
         picture = payload.picture;
       }
     } else if (provider === 'apple') {
-      // ✅ Use Firebase Admin for Apple tokens (keep this for future)
+      // Use Firebase Admin for Apple tokens (keep this for future)
       const decodedToken = await admin?.auth().verifyIdToken(idToken);
       email = decodedToken.email;
       name = decodedToken.name;
@@ -71,7 +71,7 @@ const socialLogin = async (idToken: string, provider: 'google' | 'apple') => {
       // 3. Create a new user if they don't exist
       const userId = await customUserIdGenerator();
 
-      // ✅ Generate a random, secure placeholder password since schema requires it
+      // Generate a random, secure placeholder password since schema requires it
       const randomPassword = Math.random().toString(36).slice(-10) + "Aa1!@";
 
       user = await User.create({
@@ -85,10 +85,10 @@ const socialLogin = async (idToken: string, provider: 'google' | 'apple') => {
         isVerified: true, // Social emails are usually pre-verified
         lastLoggedIn: new Date(),
 
-        // ✅ Pass the random password to satisfy schema validation
+        // Pass the random password to satisfy schema validation
         password: randomPassword,
 
-        // ✅ Explicitly set to undefined/null if your schema requires them
+        // Explicitly set to undefined/null if your schema requires them
         phoneNumber: undefined,
         countryCode: undefined,
       });

@@ -94,7 +94,7 @@ const getAllUsersForChat = async (
     { $match: query },
     { $sort: { name: 1 } },
     
-    // ✅ Join with Conversation to check status
+    // Join with Conversation to check status
     {
       $lookup: {
         from: "conversations",
@@ -111,14 +111,14 @@ const getAllUsersForChat = async (
               },
             },
           },
-          // ✅ Project the status so we can use it
+          // Project the status so we can use it
           { $project: { messageRequestStatus: 1 } }
         ],
         as: "existingChat",
       },
     },
     
-    // ✅ Calculate connection status and expose the request status
+    // Calculate connection status and expose the request status
     {
       $addFields: {
         // 1. Is there an accepted connection?
@@ -281,7 +281,7 @@ const restoreUsersDeletedAccount = async (userId: string) => {
 //   payload: Partial<any>,
 //   file: any | undefined
 // ) => {
-//   // ✅ Step 1: Find user and check their role
+//   // Step 1: Find user and check their role
 //   const user = await User.findById(userId);
 //   if (!user) {
 //     throw new AppError(httpStatus.NOT_FOUND, "User not found");
@@ -301,7 +301,7 @@ const restoreUsersDeletedAccount = async (userId: string) => {
 //     throw new AppError(httpStatus.NOT_FOUND, "Profile not found");
 //   }
 
-//   // ✅ Step 2: Handle image upload
+//   // Step 2: Handle image upload
 //   let imageUrl: string | undefined;
 
 //   if (file) {
@@ -312,7 +312,7 @@ const restoreUsersDeletedAccount = async (userId: string) => {
 //     imageUrl = secure_url;
 //   }
 
-//   // ✅ Step 3: Split payload for user & role-specific model
+//   // Step 3: Split payload for user & role-specific model
 //   const userUpdatePayload: any = {};
 //   const roleUpdatePayload: any = {};
 
@@ -330,7 +330,7 @@ const restoreUsersDeletedAccount = async (userId: string) => {
 //     roleUpdatePayload.imageUrl = imageUrl;
 //   }
 
-//   // ✅ Step 4: Update base User info
+//   // Step 4: Update base User info
 //   if (Object.keys(userUpdatePayload).length > 0) {
 //     await User.findByIdAndUpdate(existing.userId, userUpdatePayload, {
 //       new: true,
@@ -338,7 +338,7 @@ const restoreUsersDeletedAccount = async (userId: string) => {
 //     });
 //   }
 
-//   // ✅ Step 5: Update either Tutor or Guardian
+//   // Step 5: Update either Tutor or Guardian
 //   const updatedProfile = isTutor
 //     ? await Tutor.findOneAndUpdate({ userId }, roleUpdatePayload, {
 //         new: true,

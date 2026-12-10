@@ -208,7 +208,7 @@ const deleteApplication = (applicationId, userId, userRole) => __awaiter(void 0,
     const app = yield application_model_1.default.findById(applicationId);
     if (!app)
         throw new AppError_1.default(http_status_1.default.NOT_FOUND, "Application not found");
-    // ✅ Admin & Moderator → delete any
+    // Admin & Moderator → delete any
     if (userRole === "admin" || userRole === "moderator") {
         yield job_model_1.default.findByIdAndUpdate(app.jobId, {
             $inc: { applicationCount: -1 },
@@ -216,7 +216,7 @@ const deleteApplication = (applicationId, userId, userRole) => __awaiter(void 0,
         });
         return yield application_model_1.default.findByIdAndDelete(applicationId);
     }
-    // ✅ User → only own application
+    // User → only own application
     if (app.userId.toString() !== userId) {
         throw new AppError_1.default(http_status_1.default.FORBIDDEN, "You are not allowed to delete this application");
     }

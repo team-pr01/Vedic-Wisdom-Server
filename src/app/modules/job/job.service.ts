@@ -196,12 +196,12 @@ const deleteJob = async (
         throw new AppError(httpStatus.NOT_FOUND, "Job not found");
     }
 
-    // ✅ Admin & Moderator can delete any job
+    // Admin & Moderator can delete any job
     if (userRole === "admin" || userRole === "moderator") {
         return await Job.findByIdAndDelete(jobId);
     }
 
-    // ✅ Normal user → only own job
+    // Normal user → only own job
     if (existing.postedBy.toString() !== userId) {
         throw new AppError(
             httpStatus.FORBIDDEN,

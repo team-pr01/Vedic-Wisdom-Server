@@ -149,7 +149,7 @@ const getMyInbox = async (userId: string) => {
 
             const groupMemberCount = convo.isGroup ? convo.members.length : 0;
 
-            // ✅ 1. Fix the Text Logic
+            // 1. Fix the Text Logic
             let lastMessageText = convo.lastMessage?.text || "";
             
             // Convert the deletedFor array to strings so we can compare accurately
@@ -467,7 +467,7 @@ const leaveGroup = async (conversationId: string, userId: string) => {
         throw new AppError(httpStatus.BAD_REQUEST, "Not a valid group");
     }
 
-    // ✅ 1. Remove user from members and admins, but add to leftMembers for history
+    // 1. Remove user from members and admins, but add to leftMembers for history
     await Conversation.findByIdAndUpdate(conversationId, {
         $pull: { 
             members: new Types.ObjectId(userId), 
@@ -502,7 +502,7 @@ const leaveGroup = async (conversationId: string, userId: string) => {
     // 5. Tell the leaving user's frontend to leave the socket room
     io.to(userId.toString()).emit("leaveSocketRoom", conversationId);
 
-    // 6. ✅ Emit an event to update the member list for everyone else
+    // 6. Emit an event to update the member list for everyone else
     const updatedConversation = await Conversation.findById(conversationId);
     io.to(conversationId).emit("groupMembersUpdated", updatedConversation);
 

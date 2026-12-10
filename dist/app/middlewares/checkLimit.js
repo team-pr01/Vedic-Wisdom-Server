@@ -41,7 +41,7 @@ const checkAiChatLimit = (req, res, next) => __awaiter(void 0, void 0, void 0, f
             message: "Daily AI Chat limit reached. Please try again tomorrow or upgrade your plan.",
         });
     }
-    // ✅ Increase count (atomic update)
+    // Increase count (atomic update)
     yield auth_model_1.User.findOneAndUpdate({ _id: user._id }, {
         $inc: {
             "usage.aiChatDaily": 1,
