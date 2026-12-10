@@ -174,6 +174,66 @@ const getAllTemples = (...args_1) => __awaiter(void 0, [...args_1], void 0, func
         { path: "createdBy", select: "name email" },
     ]);
 });
+const getAllCategorizedTemples = (...args_1) => __awaiter(void 0, [...args_1], void 0, function* (filters = {}, skip = 0, limit = 10) {
+    // 1. Build the filtered query exactly like the original API
+    const filteredQuery = { status: { $regex: "^approved$", $options: "i" } };
+    /* -------- SEARCH (TEXT INDEX) -------- */
+    if (filters.keyword) {
+        filteredQuery.$text = { $search: filters.keyword };
+    }
+    /* -------- COUNTRY -------- */
+    if (filters.country) {
+        const countries = splitMulti(filters.country);
+        filteredQuery["location.country"] =
+            countries.length === 1
+                ? { $regex: `^${countries[0]}$`, $options: "i" }
+                : { $in: countries.map((c) => new RegExp(`^${c}$`, "i")) };
+    }
+    /* -------- CITY -------- */
+    if (filters.city) {
+        const cities = splitMulti(filters.city);
+        filteredQuery["location.city"] =
+            cities.length === 1
+                ? { $regex: `^${cities[0]}$`, $options: "i" }
+                : { $in: cities.map((c) => new RegExp(`^${c}$`, "i")) };
+    }
+    /* -------- CATEGORY (If specific category is requested) -------- */
+    if (filters.category) {
+        const categories = splitMulti(filters.category);
+        filteredQuery.category =
+            categories.length === 1
+                ? categories[0]
+                : { $in: categories };
+    }
+    /* -------- STATUS (ADMIN) -------- */
+    if (filters.status) {
+        filteredQuery.status = {
+            $regex: `^${filters.status}$`,
+            $options: "i",
+        };
+    }
+    // 2. Fetch the paginated data using the existing `infinitePaginate`
+    // Note: We populate the category to get its name for grouping
+    const result = yield (0, infinitePaginate_1.infinitePaginate)(temple_model_1.Temple, filteredQuery, skip, limit, [
+        { path: "category", select: "name" },
+        { path: "createdBy", select: "name email" },
+    ]);
+    // 3. Group the fetched temples by their category name
+    const categorizedData = result.data.reduce((acc, temple) => {
+        // Use the populated category name, or "Uncategorized" if missing
+        const categoryName = (temple === null || temple === void 0 ? void 0 : temple.category) || "Uncategorized";
+        if (!acc[categoryName]) {
+            acc[categoryName] = [];
+        }
+        acc[categoryName].push(temple);
+        return acc;
+    }, {});
+    // 4. Return the grouped data with the original pagination meta
+    return {
+        data: categorizedData,
+        meta: result.meta,
+    };
+});
 //    GET SINGLE
 const getSingleTempleById = (templeId) => __awaiter(void 0, void 0, void 0, function* () {
     const temple = yield temple_model_1.Temple.findById(templeId)
@@ -312,6 +372,7 @@ const deleteEvent = (templeId, eventId) => __awaiter(void 0, void 0, void 0, fun
 exports.TempleServices = {
     addTemple,
     getAllTemples,
+    getAllCategorizedTemples,
     getSingleTempleById,
     updateTemple,
     updateTempleStatus,
