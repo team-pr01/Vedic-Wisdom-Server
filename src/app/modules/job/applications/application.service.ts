@@ -262,7 +262,7 @@ const deleteApplication = async (
   const app = await Application.findById(applicationId);
   if (!app) throw new AppError(httpStatus.NOT_FOUND, "Application not found");
 
-  // ✅ Admin & Moderator → delete any
+  // Admin & Moderator → delete any
   if (userRole === "admin" || userRole === "moderator") {
     await Job.findByIdAndUpdate(app.jobId, {
       $inc: { applicationCount: -1 },
@@ -272,7 +272,7 @@ const deleteApplication = async (
     return await Application.findByIdAndDelete(applicationId);
   }
 
-  // ✅ User → only own application
+  // User → only own application
   if (app.userId.toString() !== userId) {
     throw new AppError(
       httpStatus.FORBIDDEN,

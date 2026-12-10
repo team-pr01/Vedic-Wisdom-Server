@@ -46,7 +46,7 @@ const socialLogin = (idToken, provider) => __awaiter(void 0, void 0, void 0, fun
         let picture;
         // 1. Verify the ID token based on the provider
         if (provider === 'google') {
-            // ✅ Use Google Auth Library for Google tokens
+            // Use Google Auth Library for Google tokens
             const ticket = yield googleClient.verifyIdToken({
                 idToken,
                 audience: process.env.GOOGLE_CLIENT_ID,
@@ -59,7 +59,7 @@ const socialLogin = (idToken, provider) => __awaiter(void 0, void 0, void 0, fun
             }
         }
         else if (provider === 'apple') {
-            // ✅ Use Firebase Admin for Apple tokens (keep this for future)
+            // Use Firebase Admin for Apple tokens (keep this for future)
             const decodedToken = yield (firebase_1.default === null || firebase_1.default === void 0 ? void 0 : firebase_1.default.auth().verifyIdToken(idToken));
             email = decodedToken.email;
             name = decodedToken.name;
@@ -88,7 +88,7 @@ const socialLogin = (idToken, provider) => __awaiter(void 0, void 0, void 0, fun
         else {
             // 3. Create a new user if they don't exist
             const userId = yield (0, customUserIdGenerator_1.customUserIdGenerator)();
-            // ✅ Generate a random, secure placeholder password since schema requires it
+            // Generate a random, secure placeholder password since schema requires it
             const randomPassword = Math.random().toString(36).slice(-10) + "Aa1!@";
             user = yield auth_model_1.User.create({
                 name: name || email.split('@')[0],
@@ -100,9 +100,9 @@ const socialLogin = (idToken, provider) => __awaiter(void 0, void 0, void 0, fun
                 isSuspended: false,
                 isVerified: true, // Social emails are usually pre-verified
                 lastLoggedIn: new Date(),
-                // ✅ Pass the random password to satisfy schema validation
+                // Pass the random password to satisfy schema validation
                 password: randomPassword,
-                // ✅ Explicitly set to undefined/null if your schema requires them
+                // Explicitly set to undefined/null if your schema requires them
                 phoneNumber: undefined,
                 countryCode: undefined,
             });

@@ -36,7 +36,7 @@ const syncDeliveredMessages = (userId) => __awaiter(void 0, void 0, void 0, func
     yield message_model_1.Message.updateMany({ _id: { $in: messageIds } }, {
         $push: { deliveredTo: { userId: userObjectId, deliveredAt: new Date() } },
     });
-    // 3. ✅ Emit socket events to the senders so their UI updates instantly
+    // 3. Emit socket events to the senders so their UI updates instantly
     const io = (0, socket_1.getIO)();
     undeliveredMessages.forEach((msg) => {
         io.to(msg.conversationId.toString()).emit("messageDeliveredToUser", {
@@ -218,7 +218,7 @@ const editMessage = (messageId_1, userId_1, newText_1, ...args_1) => __awaiter(v
     message.isEdited = true;
     message.mentions = newMentions;
     yield message.save();
-    // ✅ Emit the updated message to the room
+    // Emit the updated message to the room
     const populatedMessage = yield message_model_1.Message.findById(messageId)
         .populate("sender", "name profilePicture")
         .populate({

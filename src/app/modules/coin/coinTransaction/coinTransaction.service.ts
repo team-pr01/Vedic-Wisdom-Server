@@ -76,7 +76,7 @@ const initiatePayment = async (userId: string, packageId: string) => {
       }
     );
 
-    // ✅ Check response
+    // Check response
     if (response.data && response.data.status === "SUCCESS") {
       return {
         transactionId: transactionId,
@@ -91,7 +91,7 @@ const initiatePayment = async (userId: string, packageId: string) => {
       );
     }
   } catch (error: any) {
-    // ✅ Check if error contains success response
+    // Check if error contains success response
     if (error.response?.data?.status === "SUCCESS") {
       return {
         transactionId: transactionId,

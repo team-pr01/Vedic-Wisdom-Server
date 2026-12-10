@@ -29,7 +29,7 @@ const syncDeliveredMessages = async (userId: string) => {
     }
   );
 
-  // 3. ✅ Emit socket events to the senders so their UI updates instantly
+  // 3. Emit socket events to the senders so their UI updates instantly
   const io = getIO();
   
   undeliveredMessages.forEach((msg) => {
@@ -270,7 +270,7 @@ const editMessage = async (messageId: string, userId: string, newText: string, n
   message.mentions = newMentions;
   await message.save();
 
-  // ✅ Emit the updated message to the room
+  // Emit the updated message to the room
   const populatedMessage = await Message.findById(messageId)
     .populate("sender", "name profilePicture")
     .populate({

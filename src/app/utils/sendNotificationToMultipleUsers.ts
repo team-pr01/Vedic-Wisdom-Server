@@ -24,7 +24,7 @@ export const sendNotificationToMultipleUsers = async (
     data,
   });
 
-  // ✅ Get the initialized IO instance
+  // Get the initialized IO instance
   const io = getIO();
 
   // 3️⃣ Emit socket event ONLY to intended users
