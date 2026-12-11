@@ -9,6 +9,8 @@ const ReelsSchema = new mongoose_1.Schema({
     description: {
         type: String,
         required: true,
+        trim: true,
+        maxlength: [300, "Description cannot exceed 200 characters"],
     },
     videoSource: {
         type: String,
