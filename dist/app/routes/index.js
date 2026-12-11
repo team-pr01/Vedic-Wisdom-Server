@@ -45,6 +45,7 @@ const quizProgress_routes_1 = require("../modules/quiz/quizProgress/quizProgress
 const message_route_1 = require("../modules/conversation/message/message.route");
 const report_route_1 = require("../modules/conversation/report/report.route");
 const heroBanner_route_1 = require("../modules/heroBanner/heroBanner.route");
+const announcement_route_1 = require("../modules/Announcement/announcement.route");
 const router = (0, express_1.Router)();
 const moduleRoutes = [
     {
@@ -62,6 +63,10 @@ const moduleRoutes = [
     {
         path: "/hero-banner",
         route: heroBanner_route_1.HeroBannerRoutes,
+    },
+    {
+        path: "/announcement",
+        route: announcement_route_1.AnnouncementRoutes,
     },
     {
         path: "/temple",
