@@ -28,11 +28,11 @@ const getAllReels = async (
   skip = 0,
   limit = 10
 ) => {
-  const query: any = {};
+  const matchStage: any = {};
 
   // SEARCH (title + description)
   if (filters.keyword) {
-    query.$or = [
+    matchStage.$or = [
       { title: { $regex: filters.keyword, $options: "i" } },
       { description: { $regex: filters.keyword, $options: "i" } },
     ];
@@ -40,15 +40,20 @@ const getAllReels = async (
 
   // CATEGORY FILTER
   if (filters.category) {
-    query.category = {
+    matchStage.category = {
       $regex: `^${filters.category.trim()}$`,
       $options: "i",
     };
   }
 
+  const pipeline = [
+    { $match: matchStage },
+    { $sample: { size: limit + skip } },
+  ];
+
   return infinitePaginate(
     Reels,
-    query,
+    pipeline,
     skip,
     limit,
     []

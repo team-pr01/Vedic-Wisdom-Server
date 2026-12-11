@@ -33,22 +33,26 @@ const addReel = (payload) => __awaiter(void 0, void 0, void 0, function* () {
 });
 // Get all reels
 const getAllReels = (...args_1) => __awaiter(void 0, [...args_1], void 0, function* (filters = {}, skip = 0, limit = 10) {
-    const query = {};
+    const matchStage = {};
     // SEARCH (title + description)
     if (filters.keyword) {
-        query.$or = [
+        matchStage.$or = [
             { title: { $regex: filters.keyword, $options: "i" } },
             { description: { $regex: filters.keyword, $options: "i" } },
         ];
     }
     // CATEGORY FILTER
     if (filters.category) {
-        query.category = {
+        matchStage.category = {
             $regex: `^${filters.category.trim()}$`,
             $options: "i",
         };
     }
-    return (0, infinitePaginate_1.infinitePaginate)(reels_model_1.default, query, skip, limit, []);
+    const pipeline = [
+        { $match: matchStage },
+        { $sample: { size: limit + skip } },
+    ];
+    return (0, infinitePaginate_1.infinitePaginate)(reels_model_1.default, pipeline, skip, limit, []);
 });
 // Get single reel post by id
 const getSingleReelById = (reelId) => __awaiter(void 0, void 0, void 0, function* () {
