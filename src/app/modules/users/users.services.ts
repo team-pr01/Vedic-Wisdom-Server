@@ -210,7 +210,6 @@ const updateProfile = async (
   payload: any,
   file?: Express.Multer.File
 ) => {
-
   const user = await User.findById(userId);
 
   if (!user) {
@@ -220,17 +219,16 @@ const updateProfile = async (
   let profilePicture = user.profilePicture;
 
   /* HANDLE IMAGE UPDATE */
-
   if (file) {
-
-    /* DELETE OLD IMAGE */
-    if (user.profilePicture) {
+    // Only try to delete if we have an existing image AND it's a cloudinary URL
+    if (user.profilePicture && user.profilePicture.includes("cloudinary")) {
       const publicId = extractPublicId(user.profilePicture);
-      await deleteImageFromCloudinary(publicId);
+      if (publicId) {
+        await deleteImageFromCloudinary(publicId);
+      }
     }
 
     /* UPLOAD NEW IMAGE */
-
     const { secure_url } = await sendImageToCloudinary(
       `profile-${Date.now()}`,
       file.path
@@ -239,13 +237,22 @@ const updateProfile = async (
     profilePicture = secure_url;
   }
 
+  // 👈 Clean the payload to remove empty strings or undefined values
+  // This prevents FormData from accidentally overwriting required DB fields
+  const cleanPayload = Object.keys(payload).reduce((acc: any, key) => {
+    if (payload[key] !== undefined && payload[key] !== "" && payload[key] !== "null") {
+      acc[key] = payload[key];
+    }
+    return acc;
+  }, {});
+
   const updatedUser = await User.findByIdAndUpdate(
     userId,
     {
-      ...payload,
+      ...cleanPayload,
       profilePicture,
     },
-    { new: true }
+    { new: true, runValidators: true } // 👈 runValidators ensures schema rules are applied
   );
 
   return updatedUser;
@@ -274,96 +281,6 @@ const restoreUsersDeletedAccount = async (userId: string) => {
 
   return user;
 };
-
-// Update tutor profile
-// const updateProfile = async (
-//   userId: string,
-//   payload: Partial<any>,
-//   file: any | undefined
-// ) => {
-//   // Step 1: Find user and check their role
-//   const user = await User.findById(userId);
-//   if (!user) {
-//     throw new AppError(httpStatus.NOT_FOUND, "User not found");
-//   }
-
-//   // Determine which model to update
-//   const isTutor = user.role === "tutor";
-//   const isGuardian = user.role === "guardian";
-
-//   const existing = isTutor
-//     ? await Tutor.findOne({ userId })
-//     : isGuardian
-//       ? await Guardian.findOne({ userId })
-//       : null;
-
-//   if (!existing) {
-//     throw new AppError(httpStatus.NOT_FOUND, "Profile not found");
-//   }
-
-//   // Step 2: Handle image upload
-//   let imageUrl: string | undefined;
-
-//   if (file) {
-//     const imageName = `${existing.userId}-${Date.now()}`;
-//     const path = file.path;
-
-//     const { secure_url } = await sendImageToCloudinary(imageName, path);
-//     imageUrl = secure_url;
-//   }
-
-//   // Step 3: Split payload for user & role-specific model
-//   const userUpdatePayload: any = {};
-//   const roleUpdatePayload: any = {};
-
-//   const userFields = ["name", "email", "phoneNumber", "gender", "city", "area"];
-
-//   Object.entries(payload).forEach(([key, value]) => {
-//     if (userFields.includes(key)) {
-//       userUpdatePayload[key] = value;
-//     } else {
-//       roleUpdatePayload[key] = value;
-//     }
-//   });
-
-//   if (imageUrl) {
-//     roleUpdatePayload.imageUrl = imageUrl;
-//   }
-
-//   // Step 4: Update base User info
-//   if (Object.keys(userUpdatePayload).length > 0) {
-//     await User.findByIdAndUpdate(existing.userId, userUpdatePayload, {
-//       new: true,
-//       runValidators: true,
-//     });
-//   }
-
-//   // Step 5: Update either Tutor or Guardian
-//   const updatedProfile = isTutor
-//     ? await Tutor.findOneAndUpdate({ userId }, roleUpdatePayload, {
-//         new: true,
-//         runValidators: true,
-//       }).populate("userId")
-//     : await Guardian.findOneAndUpdate({ userId }, roleUpdatePayload, {
-//         new: true,
-//         runValidators: true,
-//       }).populate("userId");
-
-//   if (!updatedProfile) {
-//     throw new AppError(httpStatus.NOT_FOUND, "Profile update failed");
-//   }
-
-//   await updatedProfile.save();
-
-//   // Saving profile pic in user colletion also
-//   await User.findOneAndUpdate(
-//     { _id: userId },
-//     { profilePicture: imageUrl },
-//     { new: true }
-//   );
-
-//   return updatedProfile;
-// };
 
 
 const assignPagesToUser = async (payload: {
