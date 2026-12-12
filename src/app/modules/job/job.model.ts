@@ -84,7 +84,6 @@ const companySchema = new Schema(
         },
         email: {
             type: String,
-            required: true,
             trim: true
         },
         website: {

@@ -22,7 +22,7 @@ type TCompany = {
     description?: string;
 
     phoneNumber: string;
-    email: string;
+    email?: string;
     website?: string;
 
     socialMedia?: {
