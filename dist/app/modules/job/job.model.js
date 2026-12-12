@@ -96,7 +96,6 @@ const jobSchema = new mongoose_1.Schema({
         required: true,
         trim: true
     },
-    location: locationSchema,
     jobType: {
         type: String,
         enum: ["fullTime", "partTime", "internship", "contractual", "freelance"],

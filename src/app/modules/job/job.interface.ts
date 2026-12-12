@@ -36,14 +36,7 @@ type TCompany = {
 export type TJob = {
     title: string;
     description: string;
-
-    location: {
-        city: string;
-        state: string;
-        country: string;
-        address: string;
-    };
-
+    
     jobType: "fullTime" | "partTime" | "internship" | "contractual" | "freelance";
 
     workMode: "hybrid" | "remote" | "onsite";

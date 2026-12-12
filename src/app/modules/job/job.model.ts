@@ -114,8 +114,6 @@ const jobSchema = new Schema<TJob>(
             trim: true
         },
 
-        location: locationSchema,
-
         jobType: {
             type: String,
             enum: ["fullTime", "partTime", "internship", "contractual", "freelance"],
