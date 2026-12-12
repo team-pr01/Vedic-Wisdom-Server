@@ -36,7 +36,7 @@ type TCompany = {
 export type TJob = {
     title: string;
     description: string;
-    
+
     jobType: "fullTime" | "partTime" | "internship" | "contractual" | "freelance";
 
     workMode: "hybrid" | "remote" | "onsite";
@@ -47,7 +47,7 @@ export type TJob = {
     salary: TSalary;
 
     responsibilities: string[];
-    requiredSkills: string;
+    requiredSkills: string[];
     qualifications: string[];
 
     applicationDeadline: Date;

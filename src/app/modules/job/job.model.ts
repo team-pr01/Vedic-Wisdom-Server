@@ -148,7 +148,7 @@ const jobSchema = new Schema<TJob>(
             default: [],
         },
         requiredSkills: {
-            type: String,
+            type: [String],
             required: true,
         },
         qualifications: {

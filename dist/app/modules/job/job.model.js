@@ -125,7 +125,7 @@ const jobSchema = new mongoose_1.Schema({
         default: [],
     },
     requiredSkills: {
-        type: String,
+        type: [String],
         required: true,
     },
     qualifications: {
