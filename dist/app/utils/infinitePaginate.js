@@ -12,6 +12,31 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.infinitePaginate = void 0;
 /* eslint-disable @typescript-eslint/no-explicit-any */
 const infinitePaginate = (model_1, query_1, skip_1, limit_1, ...args_1) => __awaiter(void 0, [model_1, query_1, skip_1, limit_1, ...args_1], void 0, function* (model, query, skip, limit, populate = []) {
+    var _a;
+    if (Array.isArray(query)) {
+        const [data, countResult] = yield Promise.all([
+            model.aggregate([
+                ...query,
+                { $skip: skip },
+                { $limit: limit },
+            ]),
+            model.aggregate([
+                query[0],
+                { $count: "total" }
+            ])
+        ]);
+        const filteredTotal = ((_a = countResult[0]) === null || _a === void 0 ? void 0 : _a.total) || 0;
+        return {
+            data,
+            meta: {
+                filteredTotal,
+                skip,
+                limit,
+                totalPages: Math.ceil(filteredTotal / limit),
+                hasMore: skip + data.length < filteredTotal,
+            },
+        };
+    }
     let dbQuery = model.find(query);
     populate.forEach((pop) => {
         dbQuery = dbQuery.populate(pop);

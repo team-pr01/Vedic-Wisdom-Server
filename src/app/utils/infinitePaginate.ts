@@ -6,6 +6,33 @@ export const infinitePaginate = async (
   limit: number,
   populate: any[] = []
 ) => {
+  if (Array.isArray(query)) {
+    const [data, countResult] = await Promise.all([
+      model.aggregate([
+        ...query,
+        { $skip: skip },
+        { $limit: limit },
+      ]),
+      model.aggregate([
+        query[0],
+        { $count: "total" }
+      ])
+    ]);
+
+    const filteredTotal = countResult[0]?.total || 0;
+
+    return {
+      data,
+      meta: {
+        filteredTotal,
+        skip,
+        limit,
+        totalPages: Math.ceil(filteredTotal / limit),
+        hasMore: skip + data.length < filteredTotal,
+      },
+    };
+  }
+
   let dbQuery = model.find(query);
 
   populate.forEach((pop) => {
