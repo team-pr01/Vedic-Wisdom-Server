@@ -63,6 +63,51 @@ const getAllJobs = catchAsync(async (req, res) => {
     });
 });
 
+// Get All Active Jobs
+const getAllActiveJobs = catchAsync(async (req, res) => {
+    const {
+        keyword,
+        status,
+        city,
+        state,
+        country,
+        jobType,
+        workMode,
+        experienceLevel,
+        category,
+        skip = "0",
+        limit = "10",
+    } = req.query;
+
+    const filters = {
+        keyword: keyword as string,
+        status: status as string,
+        city: city as string,
+        state: state as string,
+        country: country as string,
+        jobType: jobType as string,
+        workMode: workMode as string,
+        experienceLevel: experienceLevel as string,
+        category: category as string,
+    };
+
+    const result = await JobServices.getAllActiveJobs(
+        filters,
+        Number(skip),
+        Number(limit)
+    );
+
+    sendResponse(res, {
+        statusCode: httpStatus.OK,
+        success: true,
+        message: "Jobs fetched successfully",
+        data: {
+            jobs: result.data,
+            meta: result.meta,
+        },
+    });
+});
+
 // Get Single Job
 const getSingleJobById = catchAsync(async (req, res) => {
     const { jobId } = req.params;
@@ -131,6 +176,7 @@ const updateStatus = catchAsync(async (req, res) => {
 export const JobControllers = {
     postJob,
     getAllJobs,
+    getAllActiveJobs,
     getSingleJobById,
     updateJob,
     deleteJob,

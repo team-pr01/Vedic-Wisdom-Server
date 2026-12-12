@@ -13,7 +13,8 @@ router.post(
     JobControllers.postJob
 );
 
-router.get("/", JobControllers.getAllJobs);
+router.get("/all", auth(UserRole.admin, UserRole.moderator), JobControllers.getAllJobs);
+router.get("/", JobControllers.getAllActiveJobs);
 
 router.get("/:jobId", JobControllers.getSingleJobById);
 
