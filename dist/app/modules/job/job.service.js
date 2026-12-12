@@ -24,10 +24,19 @@ const application_model_1 = __importDefault(require("./applications/application.
 /* Post Job */
 const postJob = (payload, user, file) => __awaiter(void 0, void 0, void 0, function* () {
     if (typeof (payload === null || payload === void 0 ? void 0 : payload.company) === "string") {
-        payload.company = JSON.parse(payload === null || payload === void 0 ? void 0 : payload.company);
+        payload.company = JSON.parse(payload.company);
     }
     if (typeof (payload === null || payload === void 0 ? void 0 : payload.salary) === "string") {
-        payload.salary = JSON.parse(payload === null || payload === void 0 ? void 0 : payload.salary);
+        payload.salary = JSON.parse(payload.salary);
+    }
+    if (typeof (payload === null || payload === void 0 ? void 0 : payload.responsibilities) === "string") {
+        payload.responsibilities = JSON.parse(payload.responsibilities);
+    }
+    if (typeof (payload === null || payload === void 0 ? void 0 : payload.qualifications) === "string") {
+        payload.qualifications = JSON.parse(payload.qualifications);
+    }
+    if (typeof (payload === null || payload === void 0 ? void 0 : payload.requiredSkills) === "string") {
+        payload.requiredSkills = JSON.parse(payload.requiredSkills);
     }
     let uploadedUrl = "";
     // Upload to Cloudinary

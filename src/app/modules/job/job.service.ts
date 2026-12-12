@@ -14,11 +14,23 @@ const postJob = async (
     file: Express.Multer.File | undefined,
 ) => {
     if (typeof payload?.company === "string") {
-        payload.company = JSON.parse(payload?.company);
+        payload.company = JSON.parse(payload.company);
     }
 
     if (typeof payload?.salary === "string") {
-        payload.salary = JSON.parse(payload?.salary);
+        payload.salary = JSON.parse(payload.salary);
+    }
+
+    if (typeof payload?.responsibilities === "string") {
+        payload.responsibilities = JSON.parse(payload.responsibilities);
+    }
+
+    if (typeof payload?.qualifications === "string") {
+        payload.qualifications = JSON.parse(payload.qualifications);
+    }
+
+    if (typeof payload?.requiredSkills === "string") {
+        payload.requiredSkills = JSON.parse(payload.requiredSkills);
     }
 
     let uploadedUrl = "";
