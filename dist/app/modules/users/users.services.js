@@ -62,45 +62,36 @@ const getAllUsers = (...args_1) => __awaiter(void 0, [...args_1], void 0, functi
 });
 const getAllUsersForChat = (userId_1, conversationId_1, keyword_1, ...args_1) => __awaiter(void 0, [userId_1, conversationId_1, keyword_1, ...args_1], void 0, function* (userId, conversationId, keyword, skip = 0, limit = 20) {
     const currentUserId = new mongoose_1.Types.ObjectId(userId);
-    // 1. Build the base query (applies to both random and search)
+    // 1. Build the base query
     const query = {
         _id: { $ne: currentUserId },
         isDeleted: { $ne: true },
     };
-    // 2. Exclude users who are ALREADY in the group
     if (conversationId) {
         const group = yield conversation_model_1.Conversation.findById(conversationId).select("members");
         if (!group) {
             throw new AppError_1.default(http_status_1.default.NOT_FOUND, "Group not found");
         }
-        query._id = {
-            $ne: currentUserId,
-            $nin: group.members
-        };
+        query._id = { $ne: currentUserId, $nin: group.members };
     }
-    // 3. Text Search
     if (keyword) {
         query.$or = [
             { name: { $regex: keyword, $options: "i" } },
             { email: { $regex: keyword, $options: "i" } },
         ];
     }
-    // 4. Build the Aggregation Pipeline
-    const pipeline = [
-        { $match: query },
-    ];
-    // 👈 NEW LOGIC: Randomize if no keyword, sort alphabetically if searching
+    // 2. Build the Aggregation Pipeline
+    const pipeline = [{ $match: query }];
     if (!keyword) {
-        // Facebook Style: Show 20 random people
         pipeline.push({ $sample: { size: limit } });
     }
     else {
-        // Search Style: Show relevant results sorted by name
         pipeline.push({ $sort: { name: 1 } });
         pipeline.push({ $skip: skip });
         pipeline.push({ $limit: limit });
     }
-    // 5. Join with Conversation to check status (Keep your existing logic)
+    // 3. Join with Conversation to check status based on `requestedBy`
+    // 3. Join with Conversation to check status
     pipeline.push({
         $lookup: {
             from: "conversations",
@@ -109,39 +100,51 @@ const getAllUsersForChat = (userId_1, conversationId_1, keyword_1, ...args_1) =>
                 {
                     $match: {
                         isGroup: false,
+                        // 👈 Ensure we are comparing strings to strings
                         $expr: {
                             $and: [
-                                { $in: [currentUserId, "$members"] },
-                                { $in: ["$$otherUserId", "$members"] },
+                                // Current user is in members (converted to string)
+                                {
+                                    $in: [
+                                        { $toString: currentUserId },
+                                        { $map: { input: "$members", as: "m", in: { $toString: "$$m" } } }
+                                    ]
+                                },
+                                // Other user is in members (converted to string)
+                                {
+                                    $in: [
+                                        { $toString: "$$otherUserId" },
+                                        { $map: { input: "$members", as: "m", in: { $toString: "$$m" } } }
+                                    ]
+                                },
                             ],
                         },
                     },
                 },
-                { $project: { messageRequestStatus: 1 } }
+                // 👈 Sort by updatedAt to ensure we pick the most recent conversation
+                { $sort: { updatedAt: -1 } },
+                // 👈 Project only the status
+                { $project: { messageRequestStatus: 1 } },
             ],
             as: "existingChat",
         },
     }, {
         $addFields: {
-            isConnected: {
-                $cond: {
-                    if: { $gt: [{ $size: "$existingChat" }, 0] },
-                    then: {
-                        $eq: [
-                            { $arrayElemAt: ["$existingChat.messageRequestStatus", 0] },
-                            "accepted"
-                        ]
-                    },
-                    else: false
-                }
-            },
+            // Get the actual status from the most recent conversation
+            latestStatus: { $arrayElemAt: ["$existingChat.messageRequestStatus", 0] },
+        },
+    }, {
+        $addFields: {
+            // 👈 If status is "accepted", isConnected is true. Otherwise false.
+            isConnected: { $eq: ["$latestStatus", "accepted"] },
+            // 👈 If latestStatus exists, return it. Otherwise return "none"
             connectionStatus: {
                 $cond: {
-                    if: { $gt: [{ $size: "$existingChat" }, 0] },
-                    then: { $arrayElemAt: ["$existingChat.messageRequestStatus", 0] },
+                    if: { $ifNull: ["$latestStatus", false] },
+                    then: "$latestStatus",
                     else: "none"
                 }
-            }
+            },
         },
     }, {
         $project: {
