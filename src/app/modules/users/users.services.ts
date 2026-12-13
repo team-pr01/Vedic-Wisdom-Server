@@ -57,11 +57,11 @@ const getAllUsersForChat = async (
   conversationId?: string, 
   keyword?: string,
   skip = 0,
-  limit = 10
+  limit = 20
 ) => {
   const currentUserId = new Types.ObjectId(userId);
 
-  // 1. Build the base query
+  // 1. Build the base query (applies to both random and search)
   const query: any = {
     _id: { $ne: currentUserId }, 
     isDeleted: false,
@@ -89,12 +89,24 @@ const getAllUsersForChat = async (
     ];
   }
 
-  // 4. Aggregation Pipeline
+  // 4. Build the Aggregation Pipeline
   const pipeline: any[] = [
     { $match: query },
-    { $sort: { name: 1 } },
-    
-    // Join with Conversation to check status
+  ];
+
+  // 👈 NEW LOGIC: Randomize if no keyword, sort alphabetically if searching
+  if (!keyword) {
+    // Facebook Style: Show 20 random people
+    pipeline.push({ $sample: { size: limit } }); 
+  } else {
+    // Search Style: Show relevant results sorted by name
+    pipeline.push({ $sort: { name: 1 } });
+    pipeline.push({ $skip: skip });
+    pipeline.push({ $limit: limit });
+  }
+
+  // 5. Join with Conversation to check status (Keep your existing logic)
+  pipeline.push(
     {
       $lookup: {
         from: "conversations",
@@ -111,17 +123,13 @@ const getAllUsersForChat = async (
               },
             },
           },
-          // Project the status so we can use it
           { $project: { messageRequestStatus: 1 } }
         ],
         as: "existingChat",
       },
     },
-    
-    // Calculate connection status and expose the request status
     {
       $addFields: {
-        // 1. Is there an accepted connection?
         isConnected: {
           $cond: {
             if: { $gt: [{ $size: "$existingChat" }, 0] },
@@ -134,18 +142,15 @@ const getAllUsersForChat = async (
             else: false
           }
         },
-        // 2. Expose the raw status (pending, rejected, accepted, or none if no chat exists)
         connectionStatus: {
           $cond: {
             if: { $gt: [{ $size: "$existingChat" }, 0] },
             then: { $arrayElemAt: ["$existingChat.messageRequestStatus", 0] },
-            else: "none" // No chat exists yet
+            else: "none"
           }
         }
       },
     },
-    
-    // 5. Format output
     {
       $project: {
         _id: 1,
@@ -155,12 +160,8 @@ const getAllUsersForChat = async (
         isConnected: 1,
         connectionStatus: 1, 
       },
-    },
-    
-    // 6. Pagination
-    { $skip: skip },
-    { $limit: limit },
-  ];
+    }
+  );
 
   const [users, total] = await Promise.all([
     User.aggregate(pipeline),
@@ -175,7 +176,8 @@ const getAllUsersForChat = async (
       skip,
       limit,
       totalPages: Math.ceil(total / limit),
-      hasMore: skip + users.length < total,
+      // If random, hasMore doesn't really make sense, but we keep the structure
+      hasMore: keyword ? skip + users.length < total : false, 
     },
   };
 };

@@ -8,6 +8,17 @@ var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, ge
         step((generator = generator.apply(thisArg, _arguments || [])).next());
     });
 };
+var __rest = (this && this.__rest) || function (s, e) {
+    var t = {};
+    for (var p in s) if (Object.prototype.hasOwnProperty.call(s, p) && e.indexOf(p) < 0)
+        t[p] = s[p];
+    if (s != null && typeof Object.getOwnPropertySymbols === "function")
+        for (var i = 0, p = Object.getOwnPropertySymbols(s); i < p.length; i++) {
+            if (e.indexOf(p[i]) < 0 && Object.prototype.propertyIsEnumerable.call(s, p[i]))
+                t[p[i]] = s[p[i]];
+        }
+    return t;
+};
 var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
@@ -246,7 +257,8 @@ const getSingleTempleById = (templeId) => __awaiter(void 0, void 0, void 0, func
 });
 //    UPDATE
 const updateTemple = (templeId_1, user_1, payload_1, ...args_1) => __awaiter(void 0, [templeId_1, user_1, payload_1, ...args_1], void 0, function* (templeId, user, payload, files = []) {
-    var _a;
+    var _a, _b;
+    console.log(payload);
     const temple = yield temple_model_1.Temple.findById(templeId);
     if (!temple) {
         throw new AppError_1.default(http_status_1.default.NOT_FOUND, "Temple not found");
@@ -273,8 +285,23 @@ const updateTemple = (templeId_1, user_1, payload_1, ...args_1) => __awaiter(voi
         const newImages = yield Promise.all(uploadPromises);
         imageUrls = [...imageUrls, ...newImages];
     }
+    /* ---------------- PARSE VIDEO URLS ---------------- */
+    // 👈 Parse videoUrls if it's a JSON string
+    let parsedVideoUrls = ((_b = temple.media) === null || _b === void 0 ? void 0 : _b.videoUrls) || [];
+    if (payload.videoUrls) {
+        try {
+            parsedVideoUrls = typeof payload.videoUrls === "string"
+                ? JSON.parse(payload.videoUrls)
+                : payload.videoUrls;
+        }
+        catch (err) {
+            console.error("Invalid videoUrls format:", err);
+        }
+    }
     /* ---------------- BUILD UPDATE OBJECT ---------------- */
-    const updateData = Object.assign(Object.assign({}, payload), { media: Object.assign(Object.assign(Object.assign({}, temple.media), (payload.media || {})), { imageUrls }) });
+    // 👈 Destructure videoUrls out of payload so it doesn't conflict
+    const { media } = payload, restPayload = __rest(payload, ["media"]);
+    const updateData = Object.assign(Object.assign({}, restPayload), { media: Object.assign(Object.assign(Object.assign({}, temple.media), (media ? (typeof media === "string" ? JSON.parse(media) : media) : {})), { imageUrls, videoUrls: parsedVideoUrls }) });
     const updatedTemple = yield temple_model_1.Temple.findByIdAndUpdate(templeId, updateData, { new: true, runValidators: true });
     return updatedTemple;
 });

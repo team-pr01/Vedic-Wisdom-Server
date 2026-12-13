@@ -45,6 +45,11 @@ const addProduct = (userId, payload, files) => __awaiter(void 0, void 0, void 0,
         }));
         imageUrls = yield Promise.all(uploads);
     }
+    console.log(user === null || user === void 0 ? void 0 : user.role);
+    if ((user === null || user === void 0 ? void 0 : user.role) === "admin" || (user === null || user === void 0 ? void 0 : user.role) === "moderator") {
+        payload.status = "approved";
+    }
+    ;
     const product = yield product_model_1.default.create(Object.assign(Object.assign({}, payload), { imageUrls, addedBy: userId }));
     const category = yield categories_model_1.default.findOne({ category: payload === null || payload === void 0 ? void 0 : payload.category });
     if (!category) {

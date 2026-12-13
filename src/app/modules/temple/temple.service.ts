@@ -316,6 +316,7 @@ const updateTemple = async (
     payload: any,
     files: Express.Multer.File[] = []
 ) => {
+    console.log(payload);
     const temple = await Temple.findById(templeId);
 
     if (!temple) {
@@ -361,15 +362,32 @@ const updateTemple = async (
         imageUrls = [...imageUrls, ...newImages];
     }
 
+    /* ---------------- PARSE VIDEO URLS ---------------- */
+    
+    // 👈 Parse videoUrls if it's a JSON string
+    let parsedVideoUrls: string[] = temple.media?.videoUrls || [];
+    if (payload.videoUrls) {
+        try {
+            parsedVideoUrls = typeof payload.videoUrls === "string"
+                ? JSON.parse(payload.videoUrls)
+                : payload.videoUrls;
+        } catch (err) {
+            console.error("Invalid videoUrls format:", err);
+        }
+    }
 
     /* ---------------- BUILD UPDATE OBJECT ---------------- */
 
+    // 👈 Destructure videoUrls out of payload so it doesn't conflict
+    const { media, ...restPayload } = payload;
+
     const updateData: any = {
-        ...payload,
+        ...restPayload,
         media: {
             ...temple.media,
-            ...(payload.media || {}),
+            ...(media ? (typeof media === "string" ? JSON.parse(media) : media) : {}),
             imageUrls,
+            videoUrls: parsedVideoUrls, // 👈 Inject the parsed videoUrls
         },
     };
 

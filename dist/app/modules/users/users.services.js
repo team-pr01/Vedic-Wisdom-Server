@@ -60,9 +60,9 @@ const getAllUsers = (...args_1) => __awaiter(void 0, [...args_1], void 0, functi
     }
     return (0, infinitePaginate_1.infinitePaginate)(auth_model_1.User, query, skip, limit);
 });
-const getAllUsersForChat = (userId_1, conversationId_1, keyword_1, ...args_1) => __awaiter(void 0, [userId_1, conversationId_1, keyword_1, ...args_1], void 0, function* (userId, conversationId, keyword, skip = 0, limit = 10) {
+const getAllUsersForChat = (userId_1, conversationId_1, keyword_1, ...args_1) => __awaiter(void 0, [userId_1, conversationId_1, keyword_1, ...args_1], void 0, function* (userId, conversationId, keyword, skip = 0, limit = 20) {
     const currentUserId = new mongoose_1.Types.ObjectId(userId);
-    // 1. Build the base query
+    // 1. Build the base query (applies to both random and search)
     const query = {
         _id: { $ne: currentUserId },
         isDeleted: false,
@@ -85,74 +85,74 @@ const getAllUsersForChat = (userId_1, conversationId_1, keyword_1, ...args_1) =>
             { email: { $regex: keyword, $options: "i" } },
         ];
     }
-    // 4. Aggregation Pipeline
+    // 4. Build the Aggregation Pipeline
     const pipeline = [
         { $match: query },
-        { $sort: { name: 1 } },
-        // Join with Conversation to check status
-        {
-            $lookup: {
-                from: "conversations",
-                let: { otherUserId: "$_id" },
-                pipeline: [
-                    {
-                        $match: {
-                            isGroup: false,
-                            $expr: {
-                                $and: [
-                                    { $in: [currentUserId, "$members"] },
-                                    { $in: ["$$otherUserId", "$members"] },
-                                ],
-                            },
+    ];
+    // 👈 NEW LOGIC: Randomize if no keyword, sort alphabetically if searching
+    if (!keyword) {
+        // Facebook Style: Show 20 random people
+        pipeline.push({ $sample: { size: limit } });
+    }
+    else {
+        // Search Style: Show relevant results sorted by name
+        pipeline.push({ $sort: { name: 1 } });
+        pipeline.push({ $skip: skip });
+        pipeline.push({ $limit: limit });
+    }
+    // 5. Join with Conversation to check status (Keep your existing logic)
+    pipeline.push({
+        $lookup: {
+            from: "conversations",
+            let: { otherUserId: "$_id" },
+            pipeline: [
+                {
+                    $match: {
+                        isGroup: false,
+                        $expr: {
+                            $and: [
+                                { $in: [currentUserId, "$members"] },
+                                { $in: ["$$otherUserId", "$members"] },
+                            ],
                         },
                     },
-                    // Project the status so we can use it
-                    { $project: { messageRequestStatus: 1 } }
-                ],
-                as: "existingChat",
-            },
-        },
-        // Calculate connection status and expose the request status
-        {
-            $addFields: {
-                // 1. Is there an accepted connection?
-                isConnected: {
-                    $cond: {
-                        if: { $gt: [{ $size: "$existingChat" }, 0] },
-                        then: {
-                            $eq: [
-                                { $arrayElemAt: ["$existingChat.messageRequestStatus", 0] },
-                                "accepted"
-                            ]
-                        },
-                        else: false
-                    }
                 },
-                // 2. Expose the raw status (pending, rejected, accepted, or none if no chat exists)
-                connectionStatus: {
-                    $cond: {
-                        if: { $gt: [{ $size: "$existingChat" }, 0] },
-                        then: { $arrayElemAt: ["$existingChat.messageRequestStatus", 0] },
-                        else: "none" // No chat exists yet
-                    }
+                { $project: { messageRequestStatus: 1 } }
+            ],
+            as: "existingChat",
+        },
+    }, {
+        $addFields: {
+            isConnected: {
+                $cond: {
+                    if: { $gt: [{ $size: "$existingChat" }, 0] },
+                    then: {
+                        $eq: [
+                            { $arrayElemAt: ["$existingChat.messageRequestStatus", 0] },
+                            "accepted"
+                        ]
+                    },
+                    else: false
                 }
             },
+            connectionStatus: {
+                $cond: {
+                    if: { $gt: [{ $size: "$existingChat" }, 0] },
+                    then: { $arrayElemAt: ["$existingChat.messageRequestStatus", 0] },
+                    else: "none"
+                }
+            }
         },
-        // 5. Format output
-        {
-            $project: {
-                _id: 1,
-                name: 1,
-                email: 1,
-                profilePicture: 1,
-                isConnected: 1,
-                connectionStatus: 1,
-            },
+    }, {
+        $project: {
+            _id: 1,
+            name: 1,
+            email: 1,
+            profilePicture: 1,
+            isConnected: 1,
+            connectionStatus: 1,
         },
-        // 6. Pagination
-        { $skip: skip },
-        { $limit: limit },
-    ];
+    });
     const [users, total] = yield Promise.all([
         auth_model_1.User.aggregate(pipeline),
         auth_model_1.User.countDocuments(query),
@@ -165,7 +165,8 @@ const getAllUsersForChat = (userId_1, conversationId_1, keyword_1, ...args_1) =>
             skip,
             limit,
             totalPages: Math.ceil(total / limit),
-            hasMore: skip + users.length < total,
+            // If random, hasMore doesn't really make sense, but we keep the structure
+            hasMore: keyword ? skip + users.length < total : false,
         },
     };
 });

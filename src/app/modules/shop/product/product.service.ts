@@ -44,6 +44,12 @@ const addProduct = async (
         imageUrls = await Promise.all(uploads);
     }
 
+    console.log(user?.role);
+
+    if (user?.role === "admin" || user?.role === "moderator") {
+        payload.status = "approved"; 
+    };
+
     const product = await Product.create({
         ...payload,
         imageUrls,
