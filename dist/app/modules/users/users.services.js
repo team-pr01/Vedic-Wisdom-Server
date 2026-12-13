@@ -65,7 +65,7 @@ const getAllUsersForChat = (userId_1, conversationId_1, keyword_1, ...args_1) =>
     // 1. Build the base query (applies to both random and search)
     const query = {
         _id: { $ne: currentUserId },
-        isDeleted: false,
+        isDeleted: { $ne: true },
     };
     // 2. Exclude users who are ALREADY in the group
     if (conversationId) {
@@ -165,7 +165,6 @@ const getAllUsersForChat = (userId_1, conversationId_1, keyword_1, ...args_1) =>
             skip,
             limit,
             totalPages: Math.ceil(total / limit),
-            // If random, hasMore doesn't really make sense, but we keep the structure
             hasMore: keyword ? skip + users.length < total : false,
         },
     };
