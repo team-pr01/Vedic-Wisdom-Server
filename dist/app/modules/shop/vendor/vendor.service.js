@@ -87,7 +87,7 @@ const getAllProductsOfAVendor = (vendorId_1, ...args_1) => __awaiter(void 0, [ve
     return (0, infinitePaginate_1.infinitePaginate)(product_model_1.default, query, skip, limit, []);
 });
 const getMyVendorStats = (userId) => __awaiter(void 0, void 0, void 0, function* () {
-    var _a, _b, _c, _d;
+    var _a, _b, _c, _d, _e;
     const vendor = yield vendor_model_1.default.findOne({ userId });
     if (!vendor) {
         throw new AppError_1.default(http_status_1.default.NOT_FOUND, "Vendor not found");
@@ -113,6 +113,11 @@ const getMyVendorStats = (userId) => __awaiter(void 0, void 0, void 0, function*
                         $cond: [{ $eq: ["$status", "pending"] }, 1, 0],
                     },
                 },
+                rejectedProducts: {
+                    $sum: {
+                        $cond: [{ $eq: ["$status", "rejected"] }, 1, 0],
+                    },
+                },
             },
         },
     ]);
@@ -120,11 +125,13 @@ const getMyVendorStats = (userId) => __awaiter(void 0, void 0, void 0, function*
     const totalClicksCount = ((_b = stats[0]) === null || _b === void 0 ? void 0 : _b.totalClicksCount) || 0;
     const approvedProducts = ((_c = stats[0]) === null || _c === void 0 ? void 0 : _c.approvedProducts) || 0;
     const pendingProducts = ((_d = stats[0]) === null || _d === void 0 ? void 0 : _d.pendingProducts) || 0;
+    const rejectedProducts = ((_e = stats[0]) === null || _e === void 0 ? void 0 : _e.rejectedProducts) || 0;
     return {
         totalProductsCount,
         totalClicksCount,
         approvedProducts,
         pendingProducts,
+        rejectedProducts,
     };
 });
 const updateVendorStatus = (vendorId, status) => __awaiter(void 0, void 0, void 0, function* () {

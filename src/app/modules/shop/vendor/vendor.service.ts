@@ -137,7 +137,7 @@ const getMyVendorStats = async (userId: string) => {
             $group: {
                 _id: null,
                 totalProductsCount: { $sum: 1 },
-                totalClicksCount: { $sum: "$totalClicks" }, 
+                totalClicksCount: { $sum: "$totalClicks" },
                 approvedProducts: {
                     $sum: {
                         $cond: [{ $eq: ["$status", "approved"] }, 1, 0],
@@ -148,6 +148,11 @@ const getMyVendorStats = async (userId: string) => {
                         $cond: [{ $eq: ["$status", "pending"] }, 1, 0],
                     },
                 },
+                rejectedProducts: {
+                    $sum: {
+                        $cond: [{ $eq: ["$status", "rejected"] }, 1, 0],
+                    },
+                },
             },
         },
     ]);
@@ -156,12 +161,14 @@ const getMyVendorStats = async (userId: string) => {
     const totalClicksCount = stats[0]?.totalClicksCount || 0;
     const approvedProducts = stats[0]?.approvedProducts || 0;
     const pendingProducts = stats[0]?.pendingProducts || 0;
+    const rejectedProducts = stats[0]?.rejectedProducts || 0;
 
     return {
         totalProductsCount,
         totalClicksCount,
         approvedProducts,
         pendingProducts,
+        rejectedProducts,
     };
 };
 
