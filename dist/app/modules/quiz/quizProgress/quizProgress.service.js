@@ -77,36 +77,42 @@ const getLeaderboard = (quizId, userId) => __awaiter(void 0, void 0, void 0, fun
             quizId: user.quizId,
             // Add prize details
             prizeAmount: prizeAmount,
-            currency: ((_e = quiz.prize) === null || _e === void 0 ? void 0 : _e.currency) || "BDT",
+            currency: ((_e = quiz.prize) === null || _e === void 0 ? void 0 : _e.currency) || "৳",
+            isRewardClaimed: user.isRewardClaimed || false,
         };
     });
     // 4. Find the Current User's Rank
     const userProgress = yield quizProgress_model_1.QuizProgress.findOne({ quizId, userId });
     let yourRank = null;
     let yourPrize = 0;
+    let yourIsRewardClaimed = false;
     if (userProgress && userProgress.isCompleted) {
         // Count how many people scored higher or had a faster time
-        yourRank = (yield quizProgress_model_1.QuizProgress.countDocuments({
-            quizId,
-            isCompleted: true,
-            $or: [
-                { totalScore: { $gt: userProgress.totalScore } },
-                {
-                    totalScore: userProgress.totalScore,
-                    overallTimeTaken: { $lt: userProgress.overallTimeTaken }
-                },
-            ],
-        })) + 1;
+        yourRank =
+            (yield quizProgress_model_1.QuizProgress.countDocuments({
+                quizId,
+                isCompleted: true,
+                $or: [
+                    { totalScore: { $gt: userProgress.totalScore } },
+                    {
+                        totalScore: userProgress.totalScore,
+                        overallTimeTaken: { $lt: userProgress.overallTimeTaken },
+                    },
+                ],
+            })) + 1;
         // Conditionally get the prize for the current user's rank
         if (yourRank <= 10) {
             const yourPrizeKey = prizeKeys[yourRank - 1];
             yourPrize = Number(((_a = quiz.prize) === null || _a === void 0 ? void 0 : _a[yourPrizeKey]) || 0);
         }
+        // ✅ Reward claim status for the current user
+        yourIsRewardClaimed = userProgress.isRewardClaimed || false;
     }
     return {
         leaderboard,
         yourRank,
         yourPrize,
+        yourIsRewardClaimed,
         currency: ((_b = quiz.prize) === null || _b === void 0 ? void 0 : _b.currency) || "BDT",
     };
 });

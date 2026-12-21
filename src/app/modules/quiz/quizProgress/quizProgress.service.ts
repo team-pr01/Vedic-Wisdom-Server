@@ -56,7 +56,7 @@ const getLeaderboard = async (quizId: string, userId: string) => {
   const leaderboard = topUsers.map((user, index) => {
     const rank = index + 1;
     const prizeKey = prizeKeys[index] as keyof typeof quiz.prize;
-    
+
     // If the admin put a prize amount for this rank, use it. Otherwise, default to 0.
     const prizeAmount = quiz.prize?.[prizeKey] || 0;
 
@@ -68,41 +68,48 @@ const getLeaderboard = async (quizId: string, userId: string) => {
       quizId: user.quizId,
       // Add prize details
       prizeAmount: prizeAmount,
-      currency: quiz.prize?.currency || "BDT",
+      currency: quiz.prize?.currency || "৳",
+      isRewardClaimed: user.isRewardClaimed || false,
     };
   });
 
   // 4. Find the Current User's Rank
   const userProgress = await QuizProgress.findOne({ quizId, userId });
-  
+
   let yourRank = null;
   let yourPrize = 0;
+  let yourIsRewardClaimed = false;
 
   if (userProgress && userProgress.isCompleted) {
     // Count how many people scored higher or had a faster time
-    yourRank = await QuizProgress.countDocuments({
-      quizId,
-      isCompleted: true,
-      $or: [
-        { totalScore: { $gt: userProgress.totalScore } },
-        { 
-          totalScore: userProgress.totalScore, 
-          overallTimeTaken: { $lt: userProgress.overallTimeTaken } 
-        },
-      ],
-    }) + 1;
+    yourRank =
+      (await QuizProgress.countDocuments({
+        quizId,
+        isCompleted: true,
+        $or: [
+          { totalScore: { $gt: userProgress.totalScore } },
+          {
+            totalScore: userProgress.totalScore,
+            overallTimeTaken: { $lt: userProgress.overallTimeTaken },
+          },
+        ],
+      })) + 1;
 
     // Conditionally get the prize for the current user's rank
     if (yourRank <= 10) {
       const yourPrizeKey = prizeKeys[yourRank - 1] as keyof typeof quiz.prize;
       yourPrize = Number(quiz.prize?.[yourPrizeKey] || 0);
     }
+
+    // ✅ Reward claim status for the current user
+    yourIsRewardClaimed = userProgress.isRewardClaimed || false;
   }
 
   return {
     leaderboard,
     yourRank,
     yourPrize,
+    yourIsRewardClaimed,
     currency: quiz.prize?.currency || "BDT",
   };
 };
