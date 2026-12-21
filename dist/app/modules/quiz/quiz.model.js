@@ -76,6 +76,10 @@ const quizSchema = new mongoose_1.Schema({
         required: true,
         trim: true,
     },
+    participationDeadline: {
+        type: Date,
+        required: true,
+    },
     levels: {
         type: [levelSchema],
         required: true,
@@ -96,7 +100,6 @@ const quizSchema = new mongoose_1.Schema({
 }, {
     timestamps: true,
 });
-//INDEXES
 quizSchema.index({ name: "text" });
 quizSchema.index({ status: 1, type: 1 });
 quizSchema.index({ createdAt: -1 });

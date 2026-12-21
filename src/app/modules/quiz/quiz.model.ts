@@ -87,6 +87,10 @@ const quizSchema = new Schema<TQuiz>(
       required: true,
       trim: true,
     },
+    participationDeadline: {
+      type: Date,
+      required: true,
+    },
     levels: {
       type: [levelSchema],
       required: true,
@@ -109,8 +113,6 @@ const quizSchema = new Schema<TQuiz>(
     timestamps: true,
   }
 );
-
-//INDEXES
 
 quizSchema.index({ name: "text" });
 quizSchema.index({ status: 1, type: 1 });
