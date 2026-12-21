@@ -100,6 +100,10 @@ const quizSchema = new Schema<TQuiz>(
       enum: ["draft", "active"],
       default: "draft",
     },
+    isLeaderboardPublished: {
+      type: Boolean,
+      default: false,
+    },
   },
   {
     timestamps: true,

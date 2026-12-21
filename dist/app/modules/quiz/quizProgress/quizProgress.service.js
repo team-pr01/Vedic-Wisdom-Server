@@ -30,7 +30,7 @@ const getMyAllProgress = (userId) => __awaiter(void 0, void 0, void 0, function*
     const result = yield quizProgress_model_1.QuizProgress.find({ userId })
         .populate({
         path: "quizId",
-        select: "name type levels",
+        select: "name type levels isLeaderboardPublished",
     })
         .sort({ updatedAt: -1 }); // Optional: Show most recently played first
     return result;

@@ -16,7 +16,7 @@ const getMyAllProgress = async (userId: string) => {
   const result = await QuizProgress.find({ userId })
     .populate({
       path: "quizId",
-      select: "name type levels",
+      select: "name type levels isLeaderboardPublished",
     })
     .sort({ updatedAt: -1 }); // Optional: Show most recently played first
 

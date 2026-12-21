@@ -89,6 +89,10 @@ const quizSchema = new mongoose_1.Schema({
         enum: ["draft", "active"],
         default: "draft",
     },
+    isLeaderboardPublished: {
+        type: Boolean,
+        default: false,
+    },
 }, {
     timestamps: true,
 });

@@ -34,4 +34,5 @@ export type TQuiz = {
   levels: TLevels[];
   prize: TPrize;
   status: "draft" | "active";
+  isLeaderboardPublished : boolean;
 };
