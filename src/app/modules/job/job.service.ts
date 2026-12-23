@@ -58,90 +58,72 @@ const postJob = async (
     return result;
 };
 
-/* Get All Jobs */
-const getAllJobs = async (
-    filters: any = {},
-    skip = 0,
-    limit = 10
-) => {
-    const query: any = {};
+const buildJobQuery = (filters: any = {}, baseQuery: any = {}) => {
+    const query: any = { ...baseQuery };
 
     // 🔍 Text Search
     if (filters.keyword) {
         query.$text = { $search: filters.keyword };
     }
 
-    // Status
+    // Status (only override base if explicitly provided and not "all")
     if (filters.status && filters.status !== "all") {
         query.status = filters.status;
     }
 
-    // City
+    // City — nested under company.location
     if (filters.city) {
-        query["location.city"] = { $regex: filters.city.trim(), $options: "i" };
+        query["company.location.city"] = {
+            $regex: filters.city.trim(),
+            $options: "i",
+        };
     }
 
-    // State
+    // State — nested under company.location
     if (filters.state) {
-        query["location.state"] = { $regex: filters.state.trim(), $options: "i" };
+        query["company.location.state"] = {
+            $regex: filters.state.trim(),
+            $options: "i",
+        };
     }
 
-    // Country
+    // Country — nested under company.location
     if (filters.country) {
-        query["location.country"] = { $regex: filters.country.trim(), $options: "i" };
+        query["company.location.country"] = {
+            $regex: filters.country.trim(),
+            $options: "i",
+        };
     }
 
-    // Job Type (handle array or single value)
-    if (filters.jobType) {
-        const jobTypes = typeof filters.jobType === 'string'
-            ? filters.jobType.split(',').map((item: string) => item.trim())
-            : filters.jobType;
+    // Generic multi-value helper
+    const applyMulti = (key: string, raw: any) => {
+        if (!raw) return;
+        const values =
+            typeof raw === "string"
+                ? raw.split(",").map((item: string) => item.trim()).filter(Boolean)
+                : raw;
 
-        if (jobTypes.length === 1) {
-            query.jobType = jobTypes[0];
-        } else if (jobTypes.length > 1) {
-            query.jobType = { $in: jobTypes };
+        if (values.length === 1) {
+            query[key] = values[0];
+        } else if (values.length > 1) {
+            query[key] = { $in: values };
         }
-    }
+    };
 
-    // Work Mode (handle array or single value)
-    if (filters.workMode) {
-        const workModes = typeof filters.workMode === 'string'
-            ? filters.workMode.split(',').map((item: string) => item.trim())
-            : filters.workMode;
+    applyMulti("jobType", filters.jobType);
+    applyMulti("workMode", filters.workMode);
+    applyMulti("experienceLevel", filters.experienceLevel);
+    applyMulti("category", filters.category);
 
-        if (workModes.length === 1) {
-            query.workMode = workModes[0];
-        } else if (workModes.length > 1) {
-            query.workMode = { $in: workModes };
-        }
-    }
+    return query;
+};
 
-    // Experience Level (handle array or single value)
-    if (filters.experienceLevel) {
-        const experienceLevels = typeof filters.experienceLevel === 'string'
-            ? filters.experienceLevel.split(',').map((item: string) => item.trim())
-            : filters.experienceLevel;
-
-        if (experienceLevels.length === 1) {
-            query.experienceLevel = experienceLevels[0];
-        } else if (experienceLevels.length > 1) {
-            query.experienceLevel = { $in: experienceLevels };
-        }
-    }
-
-    // Category (handle array or single value)
-    if (filters.category) {
-        const categories = typeof filters.category === 'string'
-            ? filters.category.split(',').map((item: string) => item.trim())
-            : filters.category;
-
-        if (categories.length === 1) {
-            query.category = categories[0];
-        } else if (categories.length > 1) {
-            query.category = { $in: categories };
-        }
-    }
+const getAllJobs = async (
+    filters: any = {},
+    skip = 0,
+    limit = 10
+) => {
+    const query = buildJobQuery(filters);
 
     return infinitePaginate(
         Job,
@@ -157,84 +139,7 @@ const getAllActiveJobs = async (
     skip = 0,
     limit = 10
 ) => {
-    const query: any = {status : "active"};
-
-    // 🔍 Text Search
-    if (filters.keyword) {
-        query.$text = { $search: filters.keyword };
-    }
-
-    // Status
-    if (filters.status && filters.status !== "all") {
-        query.status = filters.status;
-    }
-
-    // City
-    if (filters.city) {
-        query["location.city"] = { $regex: filters.city.trim(), $options: "i" };
-    }
-
-    // State
-    if (filters.state) {
-        query["location.state"] = { $regex: filters.state.trim(), $options: "i" };
-    }
-
-    // Country
-    if (filters.country) {
-        query["location.country"] = { $regex: filters.country.trim(), $options: "i" };
-    }
-
-    // Job Type (handle array or single value)
-    if (filters.jobType) {
-        const jobTypes = typeof filters.jobType === 'string'
-            ? filters.jobType.split(',').map((item: string) => item.trim())
-            : filters.jobType;
-
-        if (jobTypes.length === 1) {
-            query.jobType = jobTypes[0];
-        } else if (jobTypes.length > 1) {
-            query.jobType = { $in: jobTypes };
-        }
-    }
-
-    // Work Mode (handle array or single value)
-    if (filters.workMode) {
-        const workModes = typeof filters.workMode === 'string'
-            ? filters.workMode.split(',').map((item: string) => item.trim())
-            : filters.workMode;
-
-        if (workModes.length === 1) {
-            query.workMode = workModes[0];
-        } else if (workModes.length > 1) {
-            query.workMode = { $in: workModes };
-        }
-    }
-
-    // Experience Level (handle array or single value)
-    if (filters.experienceLevel) {
-        const experienceLevels = typeof filters.experienceLevel === 'string'
-            ? filters.experienceLevel.split(',').map((item: string) => item.trim())
-            : filters.experienceLevel;
-
-        if (experienceLevels.length === 1) {
-            query.experienceLevel = experienceLevels[0];
-        } else if (experienceLevels.length > 1) {
-            query.experienceLevel = { $in: experienceLevels };
-        }
-    }
-
-    // Category (handle array or single value)
-    if (filters.category) {
-        const categories = typeof filters.category === 'string'
-            ? filters.category.split(',').map((item: string) => item.trim())
-            : filters.category;
-
-        if (categories.length === 1) {
-            query.category = categories[0];
-        } else if (categories.length > 1) {
-            query.category = { $in: categories };
-        }
-    }
+    const query = buildJobQuery(filters, { status: "active" });
 
     return infinitePaginate(
         Job,
