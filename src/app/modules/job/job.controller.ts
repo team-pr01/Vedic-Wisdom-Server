@@ -30,6 +30,7 @@ const getAllJobs = catchAsync(async (req, res) => {
         workMode,
         experienceLevel,
         category,
+        sortBy,
         skip = "0",
         limit = "10",
     } = req.query;
@@ -44,6 +45,7 @@ const getAllJobs = catchAsync(async (req, res) => {
         workMode: workMode as string,
         experienceLevel: experienceLevel as string,
         category: category as string,
+        sortBy: sortBy as string,
     };
 
     const result = await JobServices.getAllJobs(
@@ -75,6 +77,7 @@ const getAllActiveJobs = catchAsync(async (req, res) => {
         workMode,
         experienceLevel,
         category,
+        sortBy,
         skip = "0",
         limit = "10",
     } = req.query;
@@ -89,6 +92,7 @@ const getAllActiveJobs = catchAsync(async (req, res) => {
         workMode: workMode as string,
         experienceLevel: experienceLevel as string,
         category: category as string,
+        sortBy: sortBy as string,
     };
 
     const result = await JobServices.getAllActiveJobs(
