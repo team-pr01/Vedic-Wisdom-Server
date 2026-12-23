@@ -137,7 +137,12 @@ const getAllJobs = async (
         query,
         skip,
         limit,
-        [] // populate array if needed later
+        [
+            {
+                path: "postedBy",
+                select: "name email",
+            },
+        ]
     );
 };
 
@@ -153,7 +158,12 @@ const getAllActiveJobs = async (
         query,
         skip,
         limit,
-        [] // populate array if needed later
+        [
+            {
+                path: "postedBy",
+                select: "name email",
+            },
+        ]
     );
 };
 

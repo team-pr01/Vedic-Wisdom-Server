@@ -113,13 +113,21 @@ const buildJobQuery = (filters = {}, baseQuery = {}) => {
 };
 const getAllJobs = (...args_1) => __awaiter(void 0, [...args_1], void 0, function* (filters = {}, skip = 0, limit = 10) {
     const query = buildJobQuery(filters);
-    return (0, infinitePaginate_1.infinitePaginate)(job_model_1.default, query, skip, limit, [] // populate array if needed later
-    );
+    return (0, infinitePaginate_1.infinitePaginate)(job_model_1.default, query, skip, limit, [
+        {
+            path: "postedBy",
+            select: "name email",
+        },
+    ]);
 });
 const getAllActiveJobs = (...args_1) => __awaiter(void 0, [...args_1], void 0, function* (filters = {}, skip = 0, limit = 10) {
     const query = buildJobQuery(filters, { status: "active" });
-    return (0, infinitePaginate_1.infinitePaginate)(job_model_1.default, query, skip, limit, [] // populate array if needed later
-    );
+    return (0, infinitePaginate_1.infinitePaginate)(job_model_1.default, query, skip, limit, [
+        {
+            path: "postedBy",
+            select: "name email",
+        },
+    ]);
 });
 /* Get Single Job */
 const getSingleJobById = (jobId) => __awaiter(void 0, void 0, void 0, function* () {
