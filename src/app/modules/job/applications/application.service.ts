@@ -117,17 +117,22 @@ const getApplicationsByJobId = async (
         from: "users",
         localField: "userId",
         foreignField: "_id",
-        as: "user"
-      }
+        as: "user",
+      },
     },
     { $unwind: { path: "$user", preserveNullAndEmptyArrays: true } },
     {
       $addFields: {
         applicantName: "$user.name",
         applicantEmail: "$user.email",
-        applicantPhone: "$user.phoneNumber"
-      }
-    }
+        applicantPhone: "$user.phoneNumber",
+        applicantProfilePicture: "$user.profilePicture",
+        applicantCity: "$user.location.city",
+        applicantState: "$user.location.state",
+        applicantCountry: "$user.location.country",
+        applicantAddress: "$user.location.address",
+      },
+    },
   ];
 
   // Apply keyword search
@@ -138,8 +143,16 @@ const getApplicationsByJobId = async (
           { "user.name": { $regex: filters.keyword, $options: "i" } },
           { "user.email": { $regex: filters.keyword, $options: "i" } },
           { "user.phoneNumber": { $regex: filters.keyword, $options: "i" } },
-        ]
-      }
+          { "user.location.city": { $regex: filters.keyword, $options: "i" } },
+          { "user.location.state": { $regex: filters.keyword, $options: "i" } },
+          {
+            "user.location.country": {
+              $regex: filters.keyword,
+              $options: "i",
+            },
+          },
+        ],
+      },
     });
   }
 
@@ -162,14 +175,19 @@ const getApplicationsByJobId = async (
         resume: 1,
         createdAt: 1,
         updatedAt: 1,
-        noteFromApplicant : 1,
+        noteFromApplicant: 1,
         applicant: {
           _id: "$user._id",
           name: "$user.name",
           email: "$user.email",
           phoneNumber: "$user.phoneNumber",
-        }
-      }
+          profilePicture: "$user.profilePicture",
+          city: "$user.location.city",
+          state: "$user.location.state",
+          country: "$user.location.country",
+          address: "$user.location.address",
+        },
+      },
     }
   );
 
@@ -186,8 +204,8 @@ const getApplicationsByJobId = async (
       skip,
       limit,
       hasMore,
-      filteredTotal: total
-    }
+      filteredTotal: total,
+    },
   };
 };
 

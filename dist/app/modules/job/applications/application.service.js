@@ -95,17 +95,22 @@ const getApplicationsByJobId = (jobId_1, userId_1, userRole_1, ...args_1) => __a
                 from: "users",
                 localField: "userId",
                 foreignField: "_id",
-                as: "user"
-            }
+                as: "user",
+            },
         },
         { $unwind: { path: "$user", preserveNullAndEmptyArrays: true } },
         {
             $addFields: {
                 applicantName: "$user.name",
                 applicantEmail: "$user.email",
-                applicantPhone: "$user.phoneNumber"
-            }
-        }
+                applicantPhone: "$user.phoneNumber",
+                applicantProfilePicture: "$user.profilePicture",
+                applicantCity: "$user.location.city",
+                applicantState: "$user.location.state",
+                applicantCountry: "$user.location.country",
+                applicantAddress: "$user.location.address",
+            },
+        },
     ];
     // Apply keyword search
     if (filters.keyword) {
@@ -115,8 +120,16 @@ const getApplicationsByJobId = (jobId_1, userId_1, userRole_1, ...args_1) => __a
                     { "user.name": { $regex: filters.keyword, $options: "i" } },
                     { "user.email": { $regex: filters.keyword, $options: "i" } },
                     { "user.phoneNumber": { $regex: filters.keyword, $options: "i" } },
-                ]
-            }
+                    { "user.location.city": { $regex: filters.keyword, $options: "i" } },
+                    { "user.location.state": { $regex: filters.keyword, $options: "i" } },
+                    {
+                        "user.location.country": {
+                            $regex: filters.keyword,
+                            $options: "i",
+                        },
+                    },
+                ],
+            },
         });
     }
     // Get total count
@@ -139,8 +152,13 @@ const getApplicationsByJobId = (jobId_1, userId_1, userRole_1, ...args_1) => __a
                 name: "$user.name",
                 email: "$user.email",
                 phoneNumber: "$user.phoneNumber",
-            }
-        }
+                profilePicture: "$user.profilePicture",
+                city: "$user.location.city",
+                state: "$user.location.state",
+                country: "$user.location.country",
+                address: "$user.location.address",
+            },
+        },
     });
     const applications = yield application_model_1.default.aggregate(pipeline);
     const totalPages = Math.ceil(total / limit);
@@ -153,8 +171,8 @@ const getApplicationsByJobId = (jobId_1, userId_1, userRole_1, ...args_1) => __a
             skip,
             limit,
             hasMore,
-            filteredTotal: total
-        }
+            filteredTotal: total,
+        },
     };
 });
 /* Get Single */
