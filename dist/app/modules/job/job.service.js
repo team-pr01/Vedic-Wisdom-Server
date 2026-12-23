@@ -85,6 +85,12 @@ const buildJobQuery = (filters = {}, baseQuery = {}) => {
             $options: "i",
         };
     }
+    // ⏱ Recent jobs — only jobs posted within the last 7 days
+    if (filters.sortBy === "recent") {
+        const sevenDaysAgo = new Date();
+        sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
+        query.createdAt = { $gte: sevenDaysAgo };
+    }
     // Generic multi-value helper
     const applyMulti = (key, raw) => {
         if (!raw)
