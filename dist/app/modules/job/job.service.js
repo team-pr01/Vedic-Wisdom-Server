@@ -140,6 +140,39 @@ const getSingleJobById = (jobId) => __awaiter(void 0, void 0, void 0, function* 
     }
     return result;
 });
+const getMyPostedJobs = (userId_1, ...args_1) => __awaiter(void 0, [userId_1, ...args_1], void 0, function* (userId, filters = {}, skip = 0, limit = 10) {
+    var _a, _b, _c, _d;
+    const userObjectId = new mongoose_1.default.Types.ObjectId(userId);
+    // ----- list query (respects status filter) -----
+    const query = { postedBy: userObjectId };
+    if (filters.status && filters.status !== "all") {
+        query.status = filters.status;
+    }
+    // ----- stats over ALL posted jobs (no status filter) -----
+    const statusRows = yield job_model_1.default.aggregate([
+        { $match: { postedBy: userObjectId } },
+        { $group: { _id: "$status", count: { $sum: 1 } } },
+    ]);
+    const grouped = {};
+    statusRows.forEach((row) => {
+        grouped[row._id] = row.count;
+    });
+    const stats = {
+        totalPosted: statusRows.reduce((sum, r) => sum + r.count, 0),
+        active: (_a = grouped["active"]) !== null && _a !== void 0 ? _a : 0,
+        pending: (_b = grouped["pending"]) !== null && _b !== void 0 ? _b : 0,
+        rejected: (_c = grouped["rejected"]) !== null && _c !== void 0 ? _c : 0,
+        closed: (_d = grouped["closed"]) !== null && _d !== void 0 ? _d : 0,
+    };
+    // ----- paginated list -----
+    const listResult = yield (0, infinitePaginate_1.infinitePaginate)(job_model_1.default, query, skip, limit, [
+        {
+            path: "postedBy",
+            select: "name email",
+        },
+    ]);
+    return Object.assign(Object.assign({}, listResult), { stats });
+});
 /* Update Job */
 const updateJob = (jobId, payload, file) => __awaiter(void 0, void 0, void 0, function* () {
     const existing = yield job_model_1.default.findById(jobId);
@@ -191,6 +224,7 @@ exports.JobServices = {
     getAllJobs,
     getAllActiveJobs,
     getSingleJobById,
+    getMyPostedJobs,
     updateJob,
     deleteJob,
     updateStatus,

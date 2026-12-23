@@ -16,7 +16,14 @@ router.post(
 router.get("/all", auth(UserRole.admin, UserRole.moderator), JobControllers.getAllJobs);
 router.get("/", JobControllers.getAllActiveJobs);
 
+router.get(
+    "/my-posted",
+    auth(UserRole.admin, UserRole.moderator, UserRole.user),
+    JobControllers.getMyPostedJobs
+);
+
 router.get("/:jobId", JobControllers.getSingleJobById);
+
 
 router.put(
     "/update/:jobId",
@@ -27,7 +34,7 @@ router.put(
 
 router.delete(
     "/delete/:jobId",
-    auth(UserRole.admin),
+    auth(UserRole.admin, UserRole.moderator, UserRole.user),
     JobControllers.deleteJob
 );
 

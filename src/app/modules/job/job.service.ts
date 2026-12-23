@@ -181,6 +181,59 @@ const getSingleJobById = async (jobId: string) => {
     return result;
 };
 
+const getMyPostedJobs = async (
+    userId: string,
+    filters: any = {},
+    skip = 0,
+    limit = 10
+) => {
+    const userObjectId = new mongoose.Types.ObjectId(userId);
+
+    // ----- list query (respects status filter) -----
+    const query: any = { postedBy: userObjectId };
+    if (filters.status && filters.status !== "all") {
+        query.status = filters.status;
+    }
+
+    // ----- stats over ALL posted jobs (no status filter) -----
+    const statusRows = await Job.aggregate([
+        { $match: { postedBy: userObjectId } },
+        { $group: { _id: "$status", count: { $sum: 1 } } },
+    ]);
+
+    const grouped: Record<string, number> = {};
+    statusRows.forEach((row) => {
+        grouped[row._id] = row.count;
+    });
+
+    const stats = {
+        totalPosted: statusRows.reduce((sum, r) => sum + r.count, 0),
+        active: grouped["active"] ?? 0,
+        pending: grouped["pending"] ?? 0,
+        rejected: grouped["rejected"] ?? 0,
+        closed: grouped["closed"] ?? 0,
+    };
+
+    // ----- paginated list -----
+    const listResult = await infinitePaginate(
+        Job,
+        query,
+        skip,
+        limit,
+        [
+            {
+                path: "postedBy",
+                select: "name email",
+            },
+        ]
+    );
+
+    return {
+        ...listResult,
+        stats,
+    };
+};
+
 /* Update Job */
 const updateJob = async (
     jobId: string,
@@ -256,6 +309,7 @@ export const JobServices = {
     getAllJobs,
     getAllActiveJobs,
     getSingleJobById,
+    getMyPostedJobs,
     updateJob,
     deleteJob,
     updateStatus,

@@ -92,6 +92,20 @@ const getSingleJobById = (0, catchAsync_1.default)((req, res) => __awaiter(void 
         data: result,
     });
 }));
+const getMyPostedJobs = (0, catchAsync_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
+    var _a;
+    const userId = (_a = req.user) === null || _a === void 0 ? void 0 : _a.userId;
+    console.log(userId);
+    const { status, page = 1, limit = 10 } = req.query;
+    const skip = (Number(page) - 1) * Number(limit);
+    const result = yield job_service_1.JobServices.getMyPostedJobs(userId, { status }, skip, Number(limit));
+    (0, sendResponse_1.default)(res, {
+        statusCode: 200,
+        success: true,
+        message: "Posted jobs fetched successfully",
+        data: result,
+    });
+}));
 // Update Job
 const updateJob = (0, catchAsync_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
     const { jobId } = req.params;
@@ -139,6 +153,7 @@ exports.JobControllers = {
     getAllJobs,
     getAllActiveJobs,
     getSingleJobById,
+    getMyPostedJobs,
     updateJob,
     deleteJob,
     updateStatus,
