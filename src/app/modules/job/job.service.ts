@@ -191,9 +191,12 @@ const getMyPostedJobs = async (
 
     // ----- list query (respects status filter) -----
     const query: any = { postedBy: userObjectId };
-    if (filters.status && filters.status !== "all") {
-        query.status = filters.status;
-    }
+    if (
+    filters.status &&
+    filters.status.toString().toLowerCase() !== "all"
+) {
+    query.status = filters.status.toString().toLowerCase();
+}
 
     // ----- stats over ALL posted jobs (no status filter) -----
     const statusRows = await Job.aggregate([

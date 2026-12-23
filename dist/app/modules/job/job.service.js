@@ -145,8 +145,9 @@ const getMyPostedJobs = (userId_1, ...args_1) => __awaiter(void 0, [userId_1, ..
     const userObjectId = new mongoose_1.default.Types.ObjectId(userId);
     // ----- list query (respects status filter) -----
     const query = { postedBy: userObjectId };
-    if (filters.status && filters.status !== "all") {
-        query.status = filters.status;
+    if (filters.status &&
+        filters.status.toString().toLowerCase() !== "all") {
+        query.status = filters.status.toString().toLowerCase();
     }
     // ----- stats over ALL posted jobs (no status filter) -----
     const statusRows = yield job_model_1.default.aggregate([

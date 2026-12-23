@@ -127,7 +127,6 @@ const getSingleJobById = catchAsync(async (req, res) => {
 
 const getMyPostedJobs = catchAsync(async (req, res) => {
     const userId = req.user?.userId;
-    console.log(userId);
     const { status, page = 1, limit = 10 } = req.query;
 
     const skip = (Number(page) - 1) * Number(limit);

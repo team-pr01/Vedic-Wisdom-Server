@@ -95,7 +95,6 @@ const getSingleJobById = (0, catchAsync_1.default)((req, res) => __awaiter(void 
 const getMyPostedJobs = (0, catchAsync_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
     var _a;
     const userId = (_a = req.user) === null || _a === void 0 ? void 0 : _a.userId;
-    console.log(userId);
     const { status, page = 1, limit = 10 } = req.query;
     const skip = (Number(page) - 1) * Number(limit);
     const result = yield job_service_1.JobServices.getMyPostedJobs(userId, { status }, skip, Number(limit));
