@@ -180,7 +180,7 @@ const getApplicationsByJobId = (jobId_1, userId_1, userRole_1, ...args_1) => __a
 /* Get Single */
 const getSingleApplicationById = (id) => __awaiter(void 0, void 0, void 0, function* () {
     const result = yield application_model_1.default.findById(id)
-        .populate("userId", "name email phoneNumber country state city area");
+        .populate("userId", "name email profilePicture countryCode phoneNumber country state city address");
     if (!result)
         throw new AppError_1.default(http_status_1.default.NOT_FOUND, "Not found");
     return result;

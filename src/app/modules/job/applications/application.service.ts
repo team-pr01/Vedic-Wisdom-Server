@@ -214,7 +214,7 @@ const getApplicationsByJobId = async (
 /* Get Single */
 const getSingleApplicationById = async (id: string) => {
   const result = await Application.findById(id)
-    .populate("userId", "name email phoneNumber country state city area");
+    .populate("userId", "name email profilePicture countryCode phoneNumber country state city address");
 
   if (!result) throw new AppError(httpStatus.NOT_FOUND, "Not found");
   return result;
