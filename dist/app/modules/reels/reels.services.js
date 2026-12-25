@@ -20,12 +20,11 @@ const reels_model_1 = __importDefault(require("./reels.model"));
 const infinitePaginate_1 = require("../../utils/infinitePaginate");
 // Add reel for admin only
 const addReel = (payload) => __awaiter(void 0, void 0, void 0, function* () {
-    const { title, description, videoUrl, videoSource, category } = payload;
+    const { title, description, videoUrl, category } = payload;
     const payloadData = {
         title,
         description,
         videoUrl,
-        videoSource,
         category,
     };
     const result = yield reels_model_1.default.create(payloadData);

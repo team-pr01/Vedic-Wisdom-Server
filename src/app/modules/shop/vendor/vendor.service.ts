@@ -172,18 +172,22 @@ const getMyVendorStats = async (userId: string) => {
     };
 };
 
-const updateVendorStatus = async (vendorId: string, status: string) => {
-    const vendor = await Vendor.findByIdAndUpdate(vendorId, { status });
+const updateVendorStatus = async (vendorId: string, payload: any) => {
+  const vendor = await Vendor.findByIdAndUpdate(
+    vendorId,
+    { $set: payload },
+    { new: true, runValidators: true }
+  );
 
-    if (!vendor) {
-        throw new AppError(httpStatus.NOT_FOUND, "Vendor not found");
-    };
+  if (!vendor) {
+    throw new AppError(httpStatus.NOT_FOUND, "Vendor not found");
+  }
 
-    if (status === "approved") {
-        await User.findByIdAndUpdate(vendor.userId, { isVendor: true });
-    }
+  if (payload.status === "approved") {
+    await User.findByIdAndUpdate(vendor.userId, { isVendor: true });
+  }
 
-    return {};
+  return vendor;
 };
 
 /* Suspend Vendor */

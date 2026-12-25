@@ -12,12 +12,12 @@ const audioBookSchema = new mongoose_1.Schema({
         trim: true,
         index: true,
     },
-    category: {
-        type: String,
-        required: true,
-        trim: true,
-        index: true,
-    },
+    // category: {
+    //   type: String,
+    //   required: true,
+    //   trim: true,
+    //   index: true,
+    // },
     description: {
         type: String,
         required: true,

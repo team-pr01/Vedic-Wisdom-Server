@@ -119,11 +119,10 @@ const getMyVendorStats = catchAsync(async (req, res) => {
 
 const updateVendorStatus = catchAsync(async (req, res) => {
     const { vendorId } = req.params;
-    const { status } = req.body;
 
     const result = await VendorServices.updateVendorStatus(
         vendorId,
-        status
+        req.body
     );
 
     sendResponse(res, {

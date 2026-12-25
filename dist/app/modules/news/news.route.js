@@ -13,6 +13,7 @@ const router = express_1.default.Router();
 router.post("/add", (0, auth_1.default)(auth_constants_1.UserRole.admin, auth_constants_1.UserRole.moderator), multer_config_1.multerUpload.single("file"), news_controller_1.NewsControllers.addNews);
 router.get("/", news_controller_1.NewsControllers.getAllNews);
 router.get("/trending", news_controller_1.NewsControllers.getAllTrendingNews);
+router.get("/admin", news_controller_1.NewsControllers.getAllNewsForAdmin);
 router.get("/:newsId/:languageCode", news_controller_1.NewsControllers.getSingleNewsById);
 router.put("/update/:newsId", multer_config_1.multerUpload.single("file"), (0, auth_1.default)(auth_constants_1.UserRole.admin, auth_constants_1.UserRole.moderator), news_controller_1.NewsControllers.updateNews);
 router.delete("/delete/:newsId", (0, auth_1.default)(auth_constants_1.UserRole.admin, auth_constants_1.UserRole.moderator), news_controller_1.NewsControllers.deleteNews);

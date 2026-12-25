@@ -7,13 +7,12 @@ import { infinitePaginate } from "../../utils/infinitePaginate";
 
 // Add reel for admin only
 const addReel = async (payload: TReels) => {
-  const { title, description, videoUrl, videoSource, category } = payload;
+  const { title, description, videoUrl, category } = payload;
 
   const payloadData = {
     title,
     description,
     videoUrl,
-    videoSource,
     category,
   };
 

@@ -17,19 +17,20 @@ router.post(
 router.get("/other", AudioBookControllers.getAllAudioBooks);
 router.get("/new-arrivals", AudioBookControllers.getNewArrivals);
 router.get("/popular", AudioBookControllers.getMostPopularAudioBooks);
+router.get("/all", auth(UserRole.admin, UserRole.moderator), AudioBookControllers.getAllAudioBooksForAdmin);
 
 router.get("/:audioBookId", AudioBookControllers.getSingleAudioBook);
 
 router.patch(
     "/update/:audioBookId",
-    auth(UserRole.admin),
+    auth(UserRole.admin, UserRole.moderator),
     multerUpload.single("file"),
     AudioBookControllers.updateAudioBook
 );
 
 router.delete(
     "/delete/:audioBookId",
-    auth(UserRole.admin),
+    auth(UserRole.admin, UserRole.moderator),
     AudioBookControllers.deleteAudioBook
 );
 

@@ -153,6 +153,72 @@ const getAllTrendingNews = (...args_1) => __awaiter(void 0, [...args_1], void 0,
     });
     return result;
 });
+const getAllNewsForAdmin = (...args_1) => __awaiter(void 0, [...args_1], void 0, function* (filters = {}, skip = 0, limit = 10) {
+    const query = {};
+    const languageCode = filters.languageCode || "en";
+    // ✅ Admin can see all news — do NOT exclude trending by default
+    // IS TRENDING FILTER
+    if (filters.isTrending !== undefined && filters.isTrending !== "") {
+        if (filters.isTrending === "true" || filters.isTrending === true) {
+            query.isTrending = true;
+        }
+        else if (filters.isTrending === "false" || filters.isTrending === false) {
+            query.isTrending = false;
+        }
+    }
+    // CATEGORY FILTER
+    if (filters.category) {
+        query.category = { $regex: `^${filters.category.trim()}$`, $options: "i" };
+    }
+    // KEYWORD SEARCH (title + content + tags)
+    if (filters.keyword) {
+        query.$or = [
+            {
+                [`translations.${languageCode}.title`]: {
+                    $regex: filters.keyword,
+                    $options: "i",
+                },
+            },
+            {
+                [`translations.${languageCode}.content`]: {
+                    $regex: filters.keyword,
+                    $options: "i",
+                },
+            },
+            {
+                [`translations.${languageCode}.tags`]: {
+                    $elemMatch: {
+                        $regex: filters.keyword,
+                        $options: "i",
+                    },
+                },
+            },
+        ];
+    }
+    const result = yield (0, infinitePaginate_1.infinitePaginate)(news_model_1.default, query, skip, limit, []);
+    // Transform response → return only selected language
+    result.data = result.data.map((news) => {
+        const translation = news.translations.get(languageCode) ||
+            news.translations.get("en");
+        const languages = Array.from(news.translations.keys());
+        return {
+            _id: news._id,
+            imageUrl: news.imageUrl,
+            category: news.category,
+            likes: news.likes,
+            likedBy: news.likedBy,
+            views: news.views,
+            languages,
+            createdAt: news.createdAt,
+            title: (translation === null || translation === void 0 ? void 0 : translation.title) || "",
+            overview: (translation === null || translation === void 0 ? void 0 : translation.overview) || "",
+            content: (translation === null || translation === void 0 ? void 0 : translation.content) || "",
+            tags: (translation === null || translation === void 0 ? void 0 : translation.tags) || [],
+            isTrending: news.isTrending || false,
+        };
+    });
+    return result;
+});
 const getSingleNewsById = (newsId_1, ...args_1) => __awaiter(void 0, [newsId_1, ...args_1], void 0, function* (newsId, languageCode = "en") {
     const result = yield news_model_1.default.findById(newsId);
     if (!result) {
@@ -191,7 +257,22 @@ const updateNews = (newsId, payload, file) => __awaiter(void 0, void 0, void 0, 
         const { secure_url } = yield (0, sendImageToCloudinary_1.sendImageToCloudinary)(imageName, path);
         imageUrl = secure_url;
     }
-    const updatePayload = Object.assign(Object.assign({}, payload), (imageUrl && { imageUrl }));
+    // 🔑 Deep-merge translations so existing languages are preserved
+    let mergedTranslations = existing.translations;
+    if (payload.translations) {
+        // Convert Mongoose Map -> plain object if needed
+        const existingTranslationsObj = existing.translations instanceof Map
+            ? Object.fromEntries(existing.translations)
+            : existing.translations || {};
+        const incomingTranslations = payload.translations instanceof Map
+            ? Object.fromEntries(payload.translations)
+            : payload.translations;
+        mergedTranslations = new Map(Object.entries(Object.assign(Object.assign({}, existingTranslationsObj), Object.fromEntries(Object.entries(incomingTranslations).map(([lang, data]) => [
+            lang,
+            Object.assign(Object.assign({}, (existingTranslationsObj[lang] || {})), data),
+        ])))));
+    }
+    const updatePayload = Object.assign(Object.assign(Object.assign({}, payload), (mergedTranslations && { translations: mergedTranslations })), (imageUrl && { imageUrl }));
     const result = yield news_model_1.default.findByIdAndUpdate(newsId, updatePayload, {
         new: true,
         runValidators: true,
@@ -265,6 +346,7 @@ exports.NewsServices = {
     addNews,
     getAllNews,
     getAllTrendingNews,
+    getAllNewsForAdmin,
     getSingleNewsById,
     updateNews,
     deleteNews,

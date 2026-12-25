@@ -49,6 +49,9 @@ const vendorSchema = new mongoose_1.Schema({
         default: "applied",
         index: true,
     },
+    rejectionReason: {
+        type: String,
+    },
     suspensionReason: {
         type: String,
     },

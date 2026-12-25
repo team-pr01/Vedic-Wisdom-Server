@@ -15,12 +15,12 @@ const audioBookSchema = new Schema<TAudioBook>(
       index: true,
     },
 
-    category: {
-      type: String,
-      required: true,
-      trim: true,
-      index: true,
-    },
+    // category: {
+    //   type: String,
+    //   required: true,
+    //   trim: true,
+    //   index: true,
+    // },
 
     description: {
       type: String,

@@ -14,7 +14,8 @@ router.post("/add", (0, auth_1.default)(auth_constants_1.UserRole.admin), multer
 router.get("/other", audioBook_controller_1.AudioBookControllers.getAllAudioBooks);
 router.get("/new-arrivals", audioBook_controller_1.AudioBookControllers.getNewArrivals);
 router.get("/popular", audioBook_controller_1.AudioBookControllers.getMostPopularAudioBooks);
+router.get("/all", (0, auth_1.default)(auth_constants_1.UserRole.admin, auth_constants_1.UserRole.moderator), audioBook_controller_1.AudioBookControllers.getAllAudioBooksForAdmin);
 router.get("/:audioBookId", audioBook_controller_1.AudioBookControllers.getSingleAudioBook);
-router.patch("/update/:audioBookId", (0, auth_1.default)(auth_constants_1.UserRole.admin), multer_config_1.multerUpload.single("file"), audioBook_controller_1.AudioBookControllers.updateAudioBook);
-router.delete("/delete/:audioBookId", (0, auth_1.default)(auth_constants_1.UserRole.admin), audioBook_controller_1.AudioBookControllers.deleteAudioBook);
+router.patch("/update/:audioBookId", (0, auth_1.default)(auth_constants_1.UserRole.admin, auth_constants_1.UserRole.moderator), multer_config_1.multerUpload.single("file"), audioBook_controller_1.AudioBookControllers.updateAudioBook);
+router.delete("/delete/:audioBookId", (0, auth_1.default)(auth_constants_1.UserRole.admin, auth_constants_1.UserRole.moderator), audioBook_controller_1.AudioBookControllers.deleteAudioBook);
 exports.AudioBookRoutes = router;

@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-unused-vars */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import httpStatus from "http-status";
 import Product from "./product.model";
@@ -47,7 +48,7 @@ const addProduct = async (
     console.log(user?.role);
 
     if (user?.role === "admin" || user?.role === "moderator") {
-        payload.status = "approved"; 
+        payload.status = "approved";
     };
 
     const product = await Product.create({
@@ -88,6 +89,48 @@ const getAllProducts = async (
     }
 
     return infinitePaginate(Product, query, skip, limit, []);
+};
+
+/* GET ALL PRODUCTS FOR ADMIN (Includes all statuses, with filters) */
+const getAllProductsForAdmin = async (
+  filters: any = {},
+  skip = 0,
+  limit = 10
+) => {
+  const query: any = {};
+
+  // Status filter (pending | approved | rejected)
+  if (filters.status) {
+    query.status = filters.status;
+  }
+
+  // Category filter (case-insensitive)
+  if (filters.category) {
+    query.category = {
+      $regex: `^${filters.category.trim()}$`,
+      $options: "i",
+    };
+  }
+
+  // Keyword search
+  if (filters.keyword) {
+    query.$text = {
+      $search: filters.keyword,
+    };
+  }
+
+  return infinitePaginate(
+    Product,
+    query,
+    skip,
+    limit,
+    [
+      {
+        path: "reports.userId",
+        select: "name email countryCode phoneNumber profilePicture",
+      },
+    ]
+  );
 };
 
 /* Get Single Product */
@@ -166,7 +209,6 @@ const updateProduct = async (
     payload: any,
     files: Express.Multer.File[]
 ) => {
-
     const product = await Product.findById(productId);
 
     if (!product) {
@@ -189,34 +231,63 @@ const updateProduct = async (
         if (vendor.userId.toString() !== product.addedBy.toString()) {
             throw new AppError(httpStatus.FORBIDDEN, "Not allowed");
         }
-    };
+    }
 
-    let imageUrls = product.imageUrls || [];
+    // Parse removedImages / existingImages if sent as JSON strings via FormData
+    let removedImages: string[] = [];
+    if (payload.removedImages) {
+        try {
+            removedImages =
+                typeof payload.removedImages === "string"
+                    ? JSON.parse(payload.removedImages)
+                    : payload.removedImages;
+        } catch {
+            removedImages = [];
+        }
+    }
 
+    let existingImages: string[] = product.imageUrls || [];
+    if (payload.existingImages) {
+        try {
+            existingImages =
+                typeof payload.existingImages === "string"
+                    ? JSON.parse(payload.existingImages)
+                    : payload.existingImages;
+        } catch {
+            existingImages = product.imageUrls || [];
+        }
+    }
+
+    // Remove images that user marked for removal
+    let imageUrls: string[] = existingImages.filter(
+        (url: string) => !removedImages.includes(url)
+    );
+
+    // Upload new files and append
     if (files?.length) {
-
         const uploads = files.map(async (file, index) => {
-
             const { secure_url } = await sendImageToCloudinary(
                 `product-${Date.now()}-${index}`,
                 file.path
             );
-
             return secure_url;
         });
 
         const uploadedImages = await Promise.all(uploads);
-
         imageUrls = [...imageUrls, ...uploadedImages];
     }
+
+    // Remove helper fields before updating DB
+    const { removedImages: _removed, existingImages: _existing, ...restPayload } =
+        payload;
 
     const updatedProduct = await Product.findByIdAndUpdate(
         productId,
         {
-            ...payload,
+            ...restPayload,
             imageUrls,
         },
-        { new: true }
+        { new: true, runValidators: true }
     );
 
     return updatedProduct;
@@ -256,13 +327,64 @@ const deleteProduct = async (productId: string, userId: string) => {
     return true;
 };
 
+const reportProduct = async (
+  productId: string,
+  userId: string,
+  reportText: string
+) => {
+  if (!reportText?.trim()) {
+    throw new AppError(httpStatus.BAD_REQUEST, "Report reason is required");
+  }
+
+  // Check if user exists
+  const user = await User.findById(userId);
+  if (!user) {
+    throw new AppError(httpStatus.NOT_FOUND, "User not found");
+  }
+
+  // Check if product exists
+  const product = await Product.findById(productId);
+  if (!product) {
+    throw new AppError(httpStatus.NOT_FOUND, "Product not found");
+  }
+
+  // Check if this user already reported this product
+  const alreadyReported = product.reports?.some(
+    (r: any) => r.userId.toString() === userId.toString()
+  );
+
+  if (alreadyReported) {
+    throw new AppError(
+      httpStatus.CONFLICT,
+      "You have already reported this product"
+    );
+  }
+
+  // Push the new report
+  product.reports = product.reports || [];
+  product.reports.push({
+    userId: user._id as any,
+    report: reportText.trim(),
+    createdAt: new Date(),
+  });
+
+  await product.save();
+
+  return {
+    _id: product._id,
+    totalReports: product.reports.length,
+  };
+};
+
 
 export const ProductServices = {
     addProduct,
     getAllProducts,
+    getAllProductsForAdmin,
     getSingleProductById,
     getMyProducts,
     incrementProductClick,
     updateProduct,
     deleteProduct,
+    reportProduct,
 };

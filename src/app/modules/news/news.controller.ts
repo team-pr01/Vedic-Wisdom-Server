@@ -49,6 +49,40 @@ const getAllNews = catchAsync(async (req, res) => {
   });
 });
 
+const getAllNewsForAdmin = catchAsync(async (req, res) => {
+  const {
+    keyword,
+    category,
+    languageCode = "en",
+    isTrending,
+    skip = "0",
+    limit = "10",
+  } = req.query;
+
+  const filters = {
+    keyword: keyword as string,
+    category: category as string,
+    languageCode: languageCode as string,
+    isTrending: isTrending as string,
+  };
+
+  const result = await NewsServices.getAllNewsForAdmin(
+    filters,
+    Number(skip),
+    Number(limit)
+  );
+
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: "News fetched successfully for admin.",
+    data: {
+      news: result.data,
+      meta: result.meta,
+    },
+  });
+});
+
 const getAllTrendingNews = catchAsync(async (req, res) => {
   const { keyword, category, languageCode, skip = "0", limit = "10" } = req.query;
 
@@ -165,6 +199,7 @@ export const NewsControllers = {
   addNews,
   getAllNews,
   getAllTrendingNews,
+  getAllNewsForAdmin,
   getSingleNewsById,
   updateNews,
   deleteNews,

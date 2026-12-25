@@ -18,6 +18,12 @@ router.get(
   ProductControllers.getAllProducts
 );
 
+router.get(
+  "/admin",
+  auth(UserRole.admin, UserRole.moderator),
+  ProductControllers.getAllProductsForAdmin
+);
+
 // For vendor to get their own products
 router.get(
   "/my-products",
@@ -42,8 +48,14 @@ router.patch(
 
 router.delete(
   "/delete/:productId",
-  auth(UserRole.user),
+  auth(UserRole.user, UserRole.admin, UserRole.moderator),
   ProductControllers.deleteProduct
+);
+
+router.post(
+  "/report/:productId",
+ auth(UserRole.user),
+  ProductControllers.reportProduct
 );
 
 

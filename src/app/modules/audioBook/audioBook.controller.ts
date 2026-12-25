@@ -3,10 +3,7 @@ import catchAsync from "../../utils/catchAsync";
 import { AudioBookServices } from "./audioBook.service";
 import sendResponse from "../../utils/sendResponse";
 
-
-
 /* ADD AUDIOBOOK */
-
 const addAudioBook = catchAsync(async (req, res) => {
 
   const file = req.file;
@@ -24,10 +21,7 @@ const addAudioBook = catchAsync(async (req, res) => {
   });
 });
 
-
-
 /* GET ALL */
-
 const getAllAudioBooks = catchAsync(async (req, res) => {
   const { keyword, isPremium, category, skip = "0", limit = "10" } = req.query;
 
@@ -90,28 +84,37 @@ const getMostPopularAudioBooks = catchAsync(async (req, res) => {
   });
 });
 
-/* GET RECOMMENDED AUDIOBOOKS */
-// const getRecommendedAudioBooks = catchAsync(async (req, res) => {
-//   const { keyword, isPremium, skip = "0", limit = "10" } = req.query;
+const getAllAudioBooksForAdmin = catchAsync(async (req, res) => {
+  const {
+    keyword,
+    category,
+    isPremium,
+    skip = "0",
+    limit = "10",
+  } = req.query;
 
-//   const result = await AudioBookServices.getRecommendedAudioBooks(
-//     req.user.userId,
-//     { keyword, isPremium },
-//     Number(skip),
-//     Number(limit)
-//   );
+  const filters = {
+    keyword: keyword as string,
+    category: category as string,
+    isPremium: isPremium as string,
+  };
 
-//   sendResponse(res, {
-//     statusCode: httpStatus.OK,
-//     success: true,
-//     message: "Recommended audio books fetched successfully",
-//     data: {
-//       audioBooks: result.data,
-//       meta: result.meta,
-//     },
-//   });
-// });
+  const result = await AudioBookServices.getAllAudioBooksForAdmin(
+    filters,
+    Number(skip),
+    Number(limit)
+  );
 
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: "AudioBooks fetched successfully for admin.",
+    data: {
+      audioBooks: result.data,
+      meta: result.meta,
+    },
+  });
+});
 
 /* GET SINGLE */
 const getSingleAudioBook = catchAsync(async (req, res) => {
@@ -171,6 +174,7 @@ export const AudioBookControllers = {
   getAllAudioBooks,
   getNewArrivals,
   getMostPopularAudioBooks,
+  getAllAudioBooksForAdmin,
   getSingleAudioBook,
   updateAudioBook,
   deleteAudioBook,

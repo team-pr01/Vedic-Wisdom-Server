@@ -1,6 +1,26 @@
 import { Schema, model } from "mongoose";
 import { TProduct } from "./product.interface";
 
+const productReportSchema = new Schema(
+  {
+    userId: {
+      type: Schema.Types.ObjectId,
+      ref: "User",
+      required: true,
+    },
+    report: {
+      type: String,
+      required: true,
+      trim: true,
+    },
+    createdAt: {
+      type: Date,
+      default: Date.now,
+    },
+  },
+  { _id: false } // or remove _id: false if you want each report to have its own _id
+);
+
 const productSchema = new Schema<TProduct>(
   {
     name: {
@@ -65,10 +85,14 @@ const productSchema = new Schema<TProduct>(
     status: {
       type: String,
       enum: ["pending", "approved", "rejected"],
-      default: "pending"
+      default: "pending",
     },
     rejectionReason: {
       type: String,
+    },
+    reports: {
+      type: [productReportSchema],
+      default: [],
     },
   },
   {

@@ -134,16 +134,15 @@ const getMyVendorStats = (userId) => __awaiter(void 0, void 0, void 0, function*
         rejectedProducts,
     };
 });
-const updateVendorStatus = (vendorId, status) => __awaiter(void 0, void 0, void 0, function* () {
-    const vendor = yield vendor_model_1.default.findByIdAndUpdate(vendorId, { status });
+const updateVendorStatus = (vendorId, payload) => __awaiter(void 0, void 0, void 0, function* () {
+    const vendor = yield vendor_model_1.default.findByIdAndUpdate(vendorId, { $set: payload }, { new: true, runValidators: true });
     if (!vendor) {
         throw new AppError_1.default(http_status_1.default.NOT_FOUND, "Vendor not found");
     }
-    ;
-    if (status === "approved") {
+    if (payload.status === "approved") {
         yield auth_model_1.User.findByIdAndUpdate(vendor.userId, { isVendor: true });
     }
-    return {};
+    return vendor;
 });
 /* Suspend Vendor */
 const suspendVendor = (vendorId, payload) => __awaiter(void 0, void 0, void 0, function* () {

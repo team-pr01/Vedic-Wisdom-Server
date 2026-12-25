@@ -13,10 +13,6 @@ const ReelsSchema = new Schema<TReels>(
       trim: true,
       maxlength: [300, "Description cannot exceed 200 characters"],
     },
-    videoSource: {
-      type: String,
-      required: true,
-    },
     videoUrl: {
       type: String,
       required: true,

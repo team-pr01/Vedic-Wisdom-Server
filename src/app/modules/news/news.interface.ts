@@ -10,12 +10,12 @@ export type TNewsTranslation = {
 export type TNews = {
   imageUrl: string;
   translations: Map<string, TNewsTranslation>;
-   category: string;
+  category: string;
   likes?: number;
   likedBy?: ObjectId[];
   views?: number;
   viewedBy?: ObjectId[];
-  isTrending : boolean;
+  isTrending: boolean;
   createdAt?: Date;
   updatedAt?: Date;
 };

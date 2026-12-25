@@ -42,6 +42,24 @@ const getAllProducts = (0, catchAsync_1.default)((req, res) => __awaiter(void 0,
         data: result,
     });
 }));
+const getAllProductsForAdmin = (0, catchAsync_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
+    const { keyword, category, status, skip = "0", limit = "10", } = req.query;
+    const filters = {
+        keyword: keyword,
+        category: category,
+        status: status,
+    };
+    const result = yield product_service_1.ProductServices.getAllProductsForAdmin(filters, Number(skip), Number(limit));
+    (0, sendResponse_1.default)(res, {
+        statusCode: http_status_1.default.OK,
+        success: true,
+        message: "Products fetched successfully for admin.",
+        data: {
+            products: result.data,
+            meta: result.meta,
+        },
+    });
+}));
 /* Get Single Product */
 const getSingleProductById = (0, catchAsync_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
     const { productId } = req.params;
@@ -100,12 +118,27 @@ const deleteProduct = (0, catchAsync_1.default)((req, res) => __awaiter(void 0, 
         data: result,
     });
 }));
+const reportProduct = (0, catchAsync_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
+    var _a;
+    const { productId } = req.params;
+    const { report } = req.body;
+    const userId = (_a = req.user) === null || _a === void 0 ? void 0 : _a.userId;
+    const result = yield product_service_1.ProductServices.reportProduct(productId, String(userId), report);
+    (0, sendResponse_1.default)(res, {
+        statusCode: http_status_1.default.OK,
+        success: true,
+        message: "Product reported successfully",
+        data: result,
+    });
+}));
 exports.ProductControllers = {
     addProduct,
     getAllProducts,
+    getAllProductsForAdmin,
     getSingleProductById,
     getMyProducts,
     incrementProductClick,
     updateProduct,
     deleteProduct,
+    reportProduct,
 };

@@ -70,25 +70,24 @@ const getMostPopularAudioBooks = (0, catchAsync_1.default)((req, res) => __await
         },
     });
 }));
-/* GET RECOMMENDED AUDIOBOOKS */
-// const getRecommendedAudioBooks = catchAsync(async (req, res) => {
-//   const { keyword, isPremium, skip = "0", limit = "10" } = req.query;
-//   const result = await AudioBookServices.getRecommendedAudioBooks(
-//     req.user.userId,
-//     { keyword, isPremium },
-//     Number(skip),
-//     Number(limit)
-//   );
-//   sendResponse(res, {
-//     statusCode: httpStatus.OK,
-//     success: true,
-//     message: "Recommended audio books fetched successfully",
-//     data: {
-//       audioBooks: result.data,
-//       meta: result.meta,
-//     },
-//   });
-// });
+const getAllAudioBooksForAdmin = (0, catchAsync_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
+    const { keyword, category, isPremium, skip = "0", limit = "10", } = req.query;
+    const filters = {
+        keyword: keyword,
+        category: category,
+        isPremium: isPremium,
+    };
+    const result = yield audioBook_service_1.AudioBookServices.getAllAudioBooksForAdmin(filters, Number(skip), Number(limit));
+    (0, sendResponse_1.default)(res, {
+        statusCode: http_status_1.default.OK,
+        success: true,
+        message: "AudioBooks fetched successfully for admin.",
+        data: {
+            audioBooks: result.data,
+            meta: result.meta,
+        },
+    });
+}));
 /* GET SINGLE */
 const getSingleAudioBook = (0, catchAsync_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
     const result = yield audioBook_service_1.AudioBookServices.getSingleAudioBook(req.params.audioBookId);
@@ -125,6 +124,7 @@ exports.AudioBookControllers = {
     getAllAudioBooks,
     getNewArrivals,
     getMostPopularAudioBooks,
+    getAllAudioBooksForAdmin,
     getSingleAudioBook,
     updateAudioBook,
     deleteAudioBook,

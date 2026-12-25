@@ -59,6 +59,9 @@ const vendorSchema = new Schema<TVendor>(
       default: "applied",
       index: true,
     },
+     rejectionReason: {
+      type: String,
+    },
     suspensionReason: {
       type: String,
     },

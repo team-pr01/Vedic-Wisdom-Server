@@ -133,45 +133,46 @@ const getMostPopularAudioBooks = async (
     return infinitePaginate(AudioBook, query, skip, limit, []);
 };
 
-/* GET RECOMMENDED AUDIOBOOKS - Based on user's purchase history or preferences */
-// const getRecommendedAudioBooks = async (
-//     userId: string,
-//     filters: any = {},
-//     skip = 0,
-//     limit = 10
-// ) => {
-//     const user = await User.findById(userId).populate('purchasedBooks');
+/* GET ALL AUDIOBOOKS FOR ADMIN (Includes all audiobooks, with filters) */
+const getAllAudioBooksForAdmin = async (
+  filters: any = {},
+  skip = 0,
+  limit = 10
+) => {
+  const query: any = {};
 
-//     if (!user) {
-//         throw new AppError(httpStatus.NOT_FOUND, "User not found");
-//     }
+  // Keyword search (title / description / tags, or $text if indexed)
+  if (filters.keyword) {
+    query.$or = [
+      { title: { $regex: filters.keyword, $options: "i" } },
+      { description: { $regex: filters.keyword, $options: "i" } },
+      { tags: { $elemMatch: { $regex: filters.keyword, $options: "i" } } },
+    ];
+  }
 
-//     const purchasedCategories = user.purchasedBooks?.map(
-//         (book: any) => book.category
-//     ) || [];
+  // Premium filter
+  if (
+    filters.isPremium !== undefined &&
+    filters.isPremium !== "" &&
+    filters.isPremium !== null
+  ) {
+    if (filters.isPremium === "true" || filters.isPremium === true) {
+      query.isPremium = true;
+    } else if (filters.isPremium === "false" || filters.isPremium === false) {
+      query.isPremium = false;
+    }
+  }
 
-//     const purchasedAuthors = user.purchasedBooks?.map(
-//         (book: any) => book.author
-//     ) || [];
+  // Category filter
+  if (filters.category) {
+    query.category = {
+      $regex: `^${filters.category.trim()}$`,
+      $options: "i",
+    };
+  }
 
-//     const query: any = {
-//         $or: [
-//             { category: { $in: purchasedCategories } },
-//             { author: { $in: purchasedAuthors } },
-//         ],
-//         _id: { $nin: user.purchasedBooks?.map((b: any) => b._id) || [] }, 
-//     };
-
-//     if (filters.keyword) {
-//         query.$text = { $search: filters.keyword };
-//     }
-
-//     if (filters.isPremium !== undefined) {
-//         query.isPremium = filters.isPremium;
-//     }
-
-//     return infinitePaginate(AudioBook, query, skip, limit, []);
-// };
+  return infinitePaginate(AudioBook, query, skip, limit);
+};
 
 
 /* GET SINGLE AUDIOBOOK */
@@ -255,6 +256,7 @@ export const AudioBookServices = {
     getAllAudioBooks,
     getNewArrivals,
     getMostPopularAudioBooks,
+    getAllAudioBooksForAdmin,
     getSingleAudioBook,
     updateAudioBook,
     deleteAudioBook,

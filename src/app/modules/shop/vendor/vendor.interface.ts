@@ -11,6 +11,7 @@ export type TVendor = {
   description: string;
   shopUrl: string;
   status: "applied" | "suspended" | "approved" | "rejected";
+  rejectionReason?: string;
   suspensionReason?: string;
   suspendedAt?: Date;
   createdAt?: Date;

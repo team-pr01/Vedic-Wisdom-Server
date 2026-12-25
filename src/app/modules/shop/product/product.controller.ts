@@ -44,6 +44,38 @@ const getAllProducts = catchAsync(async (req, res) => {
   });
 });
 
+const getAllProductsForAdmin = catchAsync(async (req, res) => {
+  const {
+    keyword,
+    category,
+    status,
+    skip = "0",
+    limit = "10",
+  } = req.query;
+
+  const filters = {
+    keyword: keyword as string,
+    category: category as string,
+    status: status as string,
+  };
+
+  const result = await ProductServices.getAllProductsForAdmin(
+    filters,
+    Number(skip),
+    Number(limit)
+  );
+
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: "Products fetched successfully for admin.",
+    data: {
+      products: result.data,
+      meta: result.meta,
+    },
+  });
+});
+
 
 /* Get Single Product */
 const getSingleProductById = catchAsync(async (req, res) => {
@@ -136,14 +168,34 @@ const deleteProduct = catchAsync(async (req, res) => {
   });
 });
 
+const reportProduct = catchAsync(async (req, res) => {
+  const { productId } = req.params;
+  const { report } = req.body;
+  const userId = req.user?.userId;
+
+  const result = await ProductServices.reportProduct(
+    productId,
+    String(userId),
+    report
+  );
+
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: "Product reported successfully",
+    data: result,
+  });
+});
 
 
 export const ProductControllers = {
   addProduct,
   getAllProducts,
+  getAllProductsForAdmin,
   getSingleProductById,
   getMyProducts,
   incrementProductClick,
   updateProduct,
   deleteProduct,
+  reportProduct,
 };

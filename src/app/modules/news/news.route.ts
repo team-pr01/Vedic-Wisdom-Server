@@ -15,6 +15,7 @@ router.post(
 
 router.get("/", NewsControllers.getAllNews);
 router.get("/trending", NewsControllers.getAllTrendingNews); 
+router.get("/admin", NewsControllers.getAllNewsForAdmin); 
 router.get("/:newsId/:languageCode", NewsControllers.getSingleNewsById);
 
 router.put(

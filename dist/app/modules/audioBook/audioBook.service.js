@@ -102,38 +102,37 @@ const getMostPopularAudioBooks = (...args_1) => __awaiter(void 0, [...args_1], v
     // Sort by soldCount descending (most sold first)
     return (0, infinitePaginate_1.infinitePaginate)(audioBook_model_1.default, query, skip, limit, []);
 });
-/* GET RECOMMENDED AUDIOBOOKS - Based on user's purchase history or preferences */
-// const getRecommendedAudioBooks = async (
-//     userId: string,
-//     filters: any = {},
-//     skip = 0,
-//     limit = 10
-// ) => {
-//     const user = await User.findById(userId).populate('purchasedBooks');
-//     if (!user) {
-//         throw new AppError(httpStatus.NOT_FOUND, "User not found");
-//     }
-//     const purchasedCategories = user.purchasedBooks?.map(
-//         (book: any) => book.category
-//     ) || [];
-//     const purchasedAuthors = user.purchasedBooks?.map(
-//         (book: any) => book.author
-//     ) || [];
-//     const query: any = {
-//         $or: [
-//             { category: { $in: purchasedCategories } },
-//             { author: { $in: purchasedAuthors } },
-//         ],
-//         _id: { $nin: user.purchasedBooks?.map((b: any) => b._id) || [] }, 
-//     };
-//     if (filters.keyword) {
-//         query.$text = { $search: filters.keyword };
-//     }
-//     if (filters.isPremium !== undefined) {
-//         query.isPremium = filters.isPremium;
-//     }
-//     return infinitePaginate(AudioBook, query, skip, limit, []);
-// };
+/* GET ALL AUDIOBOOKS FOR ADMIN (Includes all audiobooks, with filters) */
+const getAllAudioBooksForAdmin = (...args_1) => __awaiter(void 0, [...args_1], void 0, function* (filters = {}, skip = 0, limit = 10) {
+    const query = {};
+    // Keyword search (title / description / tags, or $text if indexed)
+    if (filters.keyword) {
+        query.$or = [
+            { title: { $regex: filters.keyword, $options: "i" } },
+            { description: { $regex: filters.keyword, $options: "i" } },
+            { tags: { $elemMatch: { $regex: filters.keyword, $options: "i" } } },
+        ];
+    }
+    // Premium filter
+    if (filters.isPremium !== undefined &&
+        filters.isPremium !== "" &&
+        filters.isPremium !== null) {
+        if (filters.isPremium === "true" || filters.isPremium === true) {
+            query.isPremium = true;
+        }
+        else if (filters.isPremium === "false" || filters.isPremium === false) {
+            query.isPremium = false;
+        }
+    }
+    // Category filter
+    if (filters.category) {
+        query.category = {
+            $regex: `^${filters.category.trim()}$`,
+            $options: "i",
+        };
+    }
+    return (0, infinitePaginate_1.infinitePaginate)(audioBook_model_1.default, query, skip, limit);
+});
 /* GET SINGLE AUDIOBOOK */
 const getSingleAudioBook = (audioBookId) => __awaiter(void 0, void 0, void 0, function* () {
     const book = yield audioBook_model_1.default.findById(audioBookId);
@@ -179,6 +178,7 @@ exports.AudioBookServices = {
     getAllAudioBooks,
     getNewArrivals,
     getMostPopularAudioBooks,
+    getAllAudioBooksForAdmin,
     getSingleAudioBook,
     updateAudioBook,
     deleteAudioBook,
