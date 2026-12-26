@@ -31,14 +31,28 @@ const getLeaderboard = async (quizId: string, userId: string) => {
     throw new AppError(httpStatus.NOT_FOUND, "Quiz not found");
   }
 
-  // 2. Fetch Top 10 Users (Only completed)
-  const topUsers = await QuizProgress.find({ quizId, isCompleted: true })
-    .sort({ totalScore: -1, overallTimeTaken: 1 })
-    .limit(10)
+  // 2. Fetch completed participants
+  const completed = await QuizProgress.find({ quizId, isCompleted: true })
     .populate("userId", "name profilePicture")
     .lean();
 
-  // Define the prize keys in order
+  // Check if the admin has published the leaderboard (or saved ranks exist)
+  const useSavedRanks =
+    quiz.isLeaderboardPublished === true ||
+    completed.some((c) => c.rank !== null && c.rank !== undefined);
+
+  // Sort: by saved rank if available, otherwise by score/time
+  const sorted = useSavedRanks
+    ? completed.sort((a, b) => (a.rank ?? Infinity) - (b.rank ?? Infinity))
+    : completed.sort(
+        (a, b) =>
+          (b.totalScore ?? 0) - (a.totalScore ?? 0) ||
+          (a.overallTimeTaken ?? 0) - (b.overallTimeTaken ?? 0)
+      );
+
+  // Top 10
+  const topUsers = sorted.slice(0, 10);
+
   const prizeKeys = [
     "firstPrize",
     "secondPrize",
@@ -52,56 +66,59 @@ const getLeaderboard = async (quizId: string, userId: string) => {
     "tenthPrize",
   ];
 
-  // 3. Format the Top 10 list and add the conditional prize
-  const leaderboard = topUsers.map((user, index) => {
-    const rank = index + 1;
-    const prizeKey = prizeKeys[index] as keyof typeof quiz.prize;
-
-    // If the admin put a prize amount for this rank, use it. Otherwise, default to 0.
-    const prizeAmount = quiz.prize?.[prizeKey] || 0;
+  // 3. Format the Top 10 list with final rank
+  const leaderboard = topUsers.map((entry, index) => {
+    const rank = useSavedRanks ? (entry.rank ?? index + 1) : index + 1;
+    const prizeKey = prizeKeys[rank - 1] as keyof typeof quiz.prize;
+    const prizeAmount = Number(quiz.prize?.[prizeKey] || 0);
+    const user = entry.userId as any;
 
     return {
-      rank: rank,
-      userId: user.userId?._id || null,
-      name: (user.userId as any)?.name || "Unknown",
-      profilePicture: (user.userId as any)?.profilePicture || null,
-      quizId: user.quizId,
-      // Add prize details
-      prizeAmount: prizeAmount,
+      rank,
+      userId: user?._id || null,
+      name: user?.name || "Unknown",
+      profilePicture: user?.profilePicture || null,
+      quizId: entry.quizId,
+      prizeAmount,
       currency: quiz.prize?.currency || "৳",
-      isRewardClaimed: user.isRewardClaimed || false,
+      isRewardClaimed: entry.isRewardClaimed || false,
     };
   });
 
-  // 4. Find the Current User's Rank
-  const userProgress = await QuizProgress.findOne({ quizId, userId });
-
-  let yourRank = null;
+  // 4. Find the current user's rank
+  let yourRank: number | null = null;
   let yourPrize = 0;
   let yourIsRewardClaimed = false;
 
-  if (userProgress && userProgress.isCompleted) {
-    // Count how many people scored higher or had a faster time
-    yourRank =
-      (await QuizProgress.countDocuments({
-        quizId,
-        isCompleted: true,
-        $or: [
-          { totalScore: { $gt: userProgress.totalScore } },
-          {
-            totalScore: userProgress.totalScore,
-            overallTimeTaken: { $lt: userProgress.overallTimeTaken },
-          },
-        ],
-      })) + 1;
+  const userProgress = completed.find(
+    (entry: any) => String(entry.userId?._id) === String(userId)
+  );
 
-    // Conditionally get the prize for the current user's rank
-    if (yourRank <= 10) {
+  if (userProgress) {
+    if (useSavedRanks && userProgress.rank) {
+      // Use the saved/published rank
+      yourRank = userProgress.rank;
+    } else {
+      // Auto-calculate rank
+      yourRank =
+        (await QuizProgress.countDocuments({
+          quizId,
+          isCompleted: true,
+          $or: [
+            { totalScore: { $gt: userProgress.totalScore } },
+            {
+              totalScore: userProgress.totalScore,
+              overallTimeTaken: { $lt: userProgress.overallTimeTaken },
+            },
+          ],
+        })) + 1;
+    }
+
+    if (yourRank && yourRank <= 10) {
       const yourPrizeKey = prizeKeys[yourRank - 1] as keyof typeof quiz.prize;
       yourPrize = Number(quiz.prize?.[yourPrizeKey] || 0);
     }
 
-    // ✅ Reward claim status for the current user
     yourIsRewardClaimed = userProgress.isRewardClaimed || false;
   }
 
@@ -171,9 +188,15 @@ const getLeaderboardForAdmin = async (quizId: string) => {
       quizId: entry.quizId,
       totalScore: entry.totalScore ?? 0,
       overallTimeTaken: entry.overallTimeTaken ?? 0,
+
+      // 🔽 Reward / Payment fields from QuizProgress
       prizeAmount: Number(quiz.prize?.[prizeKey] || 0),
+      prizeAmountWon: Number(entry.prizeAmountWon || 0),
       currency: quiz.prize?.currency || "৳",
       isRewardClaimed: entry.isRewardClaimed || false,
+      rewardClaimMethod: entry.rewardClaimMethod || null,
+      paymentDetails: entry.paymentDetails || null,
+
       isAddedManually: entry.isAddedManually || false,
     };
   });
