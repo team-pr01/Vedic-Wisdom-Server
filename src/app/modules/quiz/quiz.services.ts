@@ -80,6 +80,55 @@ const getActiveQuizzes = async (
   };
 };
 
+const getAllQuizzesForAdmin = async (
+  filters: {
+    keyword?: string;
+    status?: string;
+    type?: string;
+    isLeaderboardPublished?: string | boolean;
+  } = {},
+  skip = 0,
+  limit = 10
+) => {
+  const query: any = {};
+
+  // Keyword search on name
+  if (filters.keyword) {
+    query.name = { $regex: filters.keyword, $options: "i" };
+  }
+
+  // Status filter (active | inactive | draft | etc.)
+  if (filters.status) {
+    query.status = filters.status;
+  }
+
+  // Type filter
+  if (filters.type) {
+    query.type = filters.type;
+  }
+
+  // Leaderboard published filter
+  if (
+    filters.isLeaderboardPublished !== undefined &&
+    filters.isLeaderboardPublished !== "" &&
+    filters.isLeaderboardPublished !== null
+  ) {
+    if (
+      filters.isLeaderboardPublished === "true" ||
+      filters.isLeaderboardPublished === true
+    ) {
+      query.isLeaderboardPublished = true;
+    } else if (
+      filters.isLeaderboardPublished === "false" ||
+      filters.isLeaderboardPublished === false
+    ) {
+      query.isLeaderboardPublished = false;
+    }
+  }
+
+  return await infinitePaginate(Quiz, query, skip, limit, []);
+};
+
 // Get Single Quiz
 const getSingleQuizById = async (quizId: string) => {
   const result = await Quiz.findById(quizId);
@@ -87,6 +136,37 @@ const getSingleQuizById = async (quizId: string) => {
     throw new AppError(httpStatus.NOT_FOUND, "Quiz not found");
   }
   return result;
+};
+
+const getLevelsByQuizId = async (quizId: string) => {
+  const quiz = await Quiz.findById(quizId).select(
+    "name type status participationDeadline isLeaderboardPublished prize levels"
+  );
+
+  if (!quiz) {
+    throw new AppError(httpStatus.NOT_FOUND, "Quiz not found");
+  }
+
+  const levels = (quiz.levels || []).map((level: any) => ({
+    _id: level._id,
+    no: level.no,
+    name: level.name,
+    duration: level.duration,
+    passingScore: level.passingScore,
+    totalQuestions: level.questions?.length || 0,
+  }));
+
+  return {
+    quizId: quiz._id,
+    quizName: quiz.name,
+    type: quiz.type,
+    status: quiz.status,
+    participationDeadline: quiz.participationDeadline,
+    isLeaderboardPublished: quiz.isLeaderboardPublished,
+    prize: quiz.prize,
+    totalLevels: levels.length,
+    levels,
+  };
 };
 
 const getQuizQuestionsByLevelNo = async (quizId: string, levelNo: number) => {
@@ -126,6 +206,43 @@ const getQuizQuestionsByLevelNo = async (quizId: string, levelNo: number) => {
   };
 };
 
+const getQuizQuestionsByLevelNoForAdmin  = async (quizId: string, levelNo: number) => {
+  const quiz = await Quiz.findById(quizId);
+  
+  if (!quiz) {
+    throw new AppError(httpStatus.NOT_FOUND, "Quiz not found");
+  }
+
+  // Find the requested level
+  const level = quiz.levels.find((l) => l.no === Number(levelNo));
+  
+  if (!level) {
+    throw new AppError(httpStatus.NOT_FOUND, "Level not found in this quiz");
+  }
+
+  // Calculate the last level number
+  // We use Math.max to find the highest level number in the levels array
+  const levelNumbers = quiz.levels.map((l) => l.no);
+  const lastLevelNo = Math.max(...levelNumbers);
+
+  const sanitizedQuestions = level.questions.map((q) => ({
+    _id: q._id,
+    question: q.question,
+    correctAnswer: q.correctAnswer,
+    options: q.options,
+  }));
+
+  return {
+    quizName: quiz.name,
+    levelNo: level.no,
+    levelName: level.name,
+    duration: level.duration,
+    passingScore: level.passingScore,
+    totalQuestions: sanitizedQuestions.length,
+    questions: sanitizedQuestions,
+    lastLevelNo,
+  };
+};
 
 // Update Quiz (Admin)
 const updateQuiz = async (quizId: string, payload: Partial<TQuiz>) => {
@@ -138,7 +255,6 @@ const deleteQuiz = async (quizId: string) => {
   const result = await Quiz.findByIdAndDelete(quizId);
   return result;
 };
-
 
 // 1. Start or Resume a Quiz
 const startQuiz = async (quizId: string, userId: string) => {
@@ -244,14 +360,162 @@ const submitLevelAnswers = async (
     return progress;
 };
 
+// ---------------- ADD LEVEL IN QUIZ ----------------
+const addLevelInQuiz = async (quizId: string, payload: any) => {
+  const quiz = await Quiz.findById(quizId);
+  if (!quiz) {
+    throw new AppError(httpStatus.NOT_FOUND, "Quiz not found");
+  }
+
+  // Validate required fields
+  if (
+    payload.no === undefined ||
+    !payload.name ||
+    payload.passingScore === undefined ||
+    payload.duration === undefined
+  ) {
+    throw new AppError(
+      httpStatus.BAD_REQUEST,
+      "Level number, name, passingScore, and duration are required"
+    );
+  }
+
+  // Prevent duplicate level number
+  const existingLevel = quiz.levels?.find(
+    (l: any) => Number(l.no) === Number(payload.no)
+  );
+  if (existingLevel) {
+    throw new AppError(
+      httpStatus.CONFLICT,
+      `Level number ${payload.no} already exists in this quiz`
+    );
+  }
+
+  // Sanitize questions
+  const questions = (payload.questions || []).map((q: any) => {
+    if (!q.question || !Array.isArray(q.options) || q.options.length < 2) {
+      throw new AppError(
+        httpStatus.BAD_REQUEST,
+        "Each question must have question text and at least 2 options"
+      );
+    }
+    if (
+      q.correctAnswer === undefined ||
+      q.correctAnswer < 0 ||
+      q.correctAnswer >= q.options.length
+    ) {
+      throw new AppError(
+        httpStatus.BAD_REQUEST,
+        "Invalid correctAnswer index for question"
+      );
+    }
+    return {
+      question: q.question.trim(),
+      options: q.options.map((o: string) => o.trim()),
+      correctAnswer: Number(q.correctAnswer),
+    };
+  });
+
+  const newLevel = {
+    no: Number(payload.no),
+    name: payload.name.trim(),
+    passingScore: Number(payload.passingScore),
+    duration: Number(payload.duration),
+    questions,
+  };
+
+  quiz.levels = quiz.levels || [];
+  quiz.levels.push(newLevel as any);
+
+  // Sort levels by no ascending
+  quiz.levels.sort((a: any, b: any) => Number(a.no) - Number(b.no));
+
+  await quiz.save();
+
+  return quiz;
+};
+
+// ---------------- UPDATE LEVEL ----------------
+const updateLevel = async (quizId: string, levelNo: number, payload: any) => {
+  const quiz = await Quiz.findById(quizId);
+  if (!quiz) {
+    throw new AppError(httpStatus.NOT_FOUND, "Quiz not found");
+  }
+
+  const level = quiz.levels?.find((l: any) => Number(l.no) === Number(levelNo));
+  if (!level) {
+    throw new AppError(httpStatus.NOT_FOUND, "Level not found in this quiz");
+  }
+
+  // If level number is changing, ensure no duplicate
+  if (payload.no !== undefined && Number(payload.no) !== Number(levelNo)) {
+    const duplicate = quiz.levels?.find(
+      (l: any) =>
+        Number(l.no) === Number(payload.no) && Number(l.no) !== Number(levelNo)
+    );
+    if (duplicate) {
+      throw new AppError(
+        httpStatus.CONFLICT,
+        `Level number ${payload.no} already exists`
+      );
+    }
+    level.no = Number(payload.no);
+  }
+
+  if (payload.name !== undefined) level.name = payload.name.trim();
+  if (payload.passingScore !== undefined)
+    level.passingScore = Number(payload.passingScore);
+  if (payload.duration !== undefined)
+    level.duration = Number(payload.duration);
+
+  if (payload.questions !== undefined) {
+    const questions = payload.questions.map((q: any) => {
+      if (!q.question || !Array.isArray(q.options) || q.options.length < 2) {
+        throw new AppError(
+          httpStatus.BAD_REQUEST,
+          "Each question must have question text and at least 2 options"
+        );
+      }
+      if (
+        q.correctAnswer === undefined ||
+        q.correctAnswer < 0 ||
+        q.correctAnswer >= q.options.length
+      ) {
+        throw new AppError(
+          httpStatus.BAD_REQUEST,
+          "Invalid correctAnswer index for question"
+        );
+      }
+      return {
+        question: q.question.trim(),
+        options: q.options.map((o: string) => o.trim()),
+        correctAnswer: Number(q.correctAnswer),
+      };
+    });
+    level.questions = questions as any;
+  }
+
+  // Re-sort after possible level number change
+  quiz.levels.sort((a: any, b: any) => Number(a.no) - Number(b.no));
+
+  await quiz.save();
+
+  return quiz;
+};
+
 export const QuizService = {
   addQuiz,
   getAllQuizzes,
+  getAllQuizzesForAdmin,
   getActiveQuizzes,
   getSingleQuizById,
+  getLevelsByQuizId,
   getQuizQuestionsByLevelNo,
+  getQuizQuestionsByLevelNoForAdmin,
   updateQuiz,
   deleteQuiz,
   startQuiz,
-  submitLevelAnswers
+  submitLevelAnswers,
+  addLevelInQuiz,
+  updateLevel,
 };

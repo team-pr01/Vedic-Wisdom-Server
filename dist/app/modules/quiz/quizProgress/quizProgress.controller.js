@@ -49,6 +49,16 @@ const getLeaderboard = (0, catchAsync_1.default)((req, res) => __awaiter(void 0,
         data: result,
     });
 }));
+const getLeaderboardForAdmin = (0, catchAsync_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
+    const { quizId } = req.params;
+    const result = yield quizProgress_service_1.QuizProgressServices.getLeaderboardForAdmin(quizId);
+    (0, sendResponse_1.default)(res, {
+        statusCode: http_status_1.default.OK,
+        success: true,
+        message: "Leaderboard fetched successfully",
+        data: result,
+    });
+}));
 const claimReward = (0, catchAsync_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
     const { quizId } = req.params;
     const { rewardClaimMethod, paymentDetails } = req.body;
@@ -84,11 +94,47 @@ const submitCoinRequest = (0, catchAsync_1.default)((req, res) => __awaiter(void
         data: result,
     });
 }));
+const saveLeaderboardDraft = (0, catchAsync_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
+    const { quizId } = req.params;
+    const { leaderboard } = req.body;
+    const result = yield quizProgress_service_1.QuizProgressServices.saveLeaderboardDraft(quizId, leaderboard);
+    (0, sendResponse_1.default)(res, {
+        statusCode: http_status_1.default.OK,
+        success: true,
+        message: "Leaderboard draft saved successfully",
+        data: result,
+    });
+}));
+const publishLeaderboard = (0, catchAsync_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
+    const { quizId } = req.params;
+    const { leaderboard } = req.body;
+    const result = yield quizProgress_service_1.QuizProgressServices.publishLeaderboard(quizId, leaderboard);
+    (0, sendResponse_1.default)(res, {
+        statusCode: http_status_1.default.OK,
+        success: true,
+        message: "Leaderboard published successfully",
+        data: result,
+    });
+}));
+const removeWinnerFromLeaderboard = (0, catchAsync_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
+    const { quizId, userId } = req.params;
+    const result = yield quizProgress_service_1.QuizProgressServices.removeWinnerFromLeaderboard(quizId, userId);
+    (0, sendResponse_1.default)(res, {
+        statusCode: http_status_1.default.OK,
+        success: true,
+        message: "Winner removed from leaderboard successfully",
+        data: result,
+    });
+}));
 exports.QuizProgressControllers = {
     getMyProgress,
     getMyAllProgress,
     getLeaderboard,
+    getLeaderboardForAdmin,
     claimReward,
     submitPaymentDetails,
     submitCoinRequest,
+    saveLeaderboardDraft,
+    publishLeaderboard,
+    removeWinnerFromLeaderboard,
 };

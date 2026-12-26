@@ -37,6 +37,38 @@ const getAllQuizzes = catchAsync(async (req, res) => {
   });
 });
 
+const getAllQuizzesForAdmin = catchAsync(async (req, res) => {
+  const {
+    keyword,
+    status,
+    type,
+    isLeaderboardPublished,
+    skip = "0",
+    limit = "10",
+  } = req.query;
+
+  const result = await QuizService.getAllQuizzesForAdmin(
+    {
+      keyword: keyword as string,
+      status: status as string,
+      type: type as string,
+      isLeaderboardPublished: isLeaderboardPublished as string,
+    },
+    Number(skip),
+    Number(limit)
+  );
+
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: "Quizzes fetched successfully for admin.",
+    data: {
+      quizzes: result.data,
+      meta: result.meta,
+    },
+  });
+});
+
 // Get active quizzes
 const getActiveQuizzes = catchAsync(async (req, res) => {
   const { keyword, name, type, skip = "0", limit = "10" } = req.query;
@@ -69,6 +101,35 @@ const getQuizQuestionsByLevelNo = catchAsync(async (req, res) => {
     statusCode: httpStatus.OK,
     success: true,
     message: "Level questions fetched successfully",
+    data: result,
+  });
+});
+
+const getQuizQuestionsByLevelNoForAdmin = catchAsync(async (req, res) => {
+  const { quizId, levelNo } = req.params;
+
+  const result = await QuizService.getQuizQuestionsByLevelNoForAdmin(
+    quizId,
+    Number(levelNo)
+  );
+
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: "Level questions fetched successfully",
+    data: result,
+  });
+});
+
+const getLevelsByQuizId = catchAsync(async (req, res) => {
+  const { quizId } = req.params;
+
+  const result = await QuizService.getLevelsByQuizId(quizId);
+
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: "Quiz levels fetched successfully",
     data: result,
   });
 });
@@ -149,14 +210,53 @@ const submitLevelAnswers = catchAsync(async (req, res) => {
   });
 });
 
+// ---------------- ADD LEVEL ----------------
+const addLevelInQuiz = catchAsync(async (req, res) => {
+  const { quizId } = req.params;
+  const payload = req.body;
+
+  const result = await QuizService.addLevelInQuiz(quizId, payload);
+
+  sendResponse(res, {
+    statusCode: httpStatus.CREATED,
+    success: true,
+    message: "Level added to quiz successfully",
+    data: result,
+  });
+});
+
+// ---------------- UPDATE LEVEL ----------------
+const updateLevel = catchAsync(async (req, res) => {
+  const { quizId, levelNo } = req.params;
+  const payload = req.body;
+
+  const result = await QuizService.updateLevel(
+    quizId,
+    Number(levelNo),
+    payload
+  );
+
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: "Level updated successfully",
+    data: result,
+  });
+});
+
 export const QuizController = {
   addQuiz,
   getAllQuizzes,
+  getAllQuizzesForAdmin,
   getActiveQuizzes,
   getQuizQuestionsByLevelNo,
+  getQuizQuestionsByLevelNoForAdmin,
+  getLevelsByQuizId,
   updateQuiz,
   deleteQuiz,
   getSingleQuizById,
   startQuiz,
-  submitLevelAnswers
+  submitLevelAnswers,
+  addLevelInQuiz,
+  updateLevel,
 };

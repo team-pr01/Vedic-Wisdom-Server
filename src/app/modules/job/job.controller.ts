@@ -65,6 +65,40 @@ const getAllJobs = catchAsync(async (req, res) => {
     });
 });
 
+const getAllJobsForAdmin = catchAsync(async (req, res) => {
+  const {
+    keyword,
+    category,
+    status,
+    location,
+    skip = "0",
+    limit = "10",
+  } = req.query;
+
+  const filters = {
+    keyword: keyword as string,
+    category: category as string,
+    status: status as string,
+    location: location as string,
+  };
+
+  const result = await JobServices.getAllJobsForAdmin(
+    filters,
+    Number(skip),
+    Number(limit)
+  );
+
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: "Jobs fetched successfully for admin.",
+    data: {
+      jobs: result.data,
+      meta: result.meta,
+    },
+  });
+});
+
 // Get All Active Jobs
 const getAllActiveJobs = catchAsync(async (req, res) => {
     const {
@@ -201,6 +235,7 @@ const updateStatus = catchAsync(async (req, res) => {
 export const JobControllers = {
     postJob,
     getAllJobs,
+    getAllJobsForAdmin,
     getAllActiveJobs,
     getSingleJobById,
     getMyPostedJobs,

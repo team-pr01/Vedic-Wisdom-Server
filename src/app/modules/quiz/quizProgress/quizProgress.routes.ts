@@ -34,6 +34,30 @@ router.get("/:quizId/progress", QuizProgressControllers.getMyProgress);
 // Get leaderboard for a quiz (Can be public, but auth doesn't hurt)
 router.get("/:quizId/leaderboard", QuizProgressControllers.getLeaderboard);
 
+router.get(
+  "/:quizId/leaderboard/admin",
+  auth(UserRole.admin, UserRole.moderator),
+  QuizProgressControllers.getLeaderboardForAdmin
+);
+
+router.patch(
+  "/:quizId/leaderboard/save-draft",
+  auth(UserRole.admin, UserRole.moderator),
+  QuizProgressControllers.saveLeaderboardDraft
+);
+
+router.patch(
+  "/:quizId/leaderboard/publish",
+  auth(UserRole.admin, UserRole.moderator),
+  QuizProgressControllers.publishLeaderboard
+);
+
+router.delete(
+  "/:quizId/leaderboard/winner/remove/:userId",
+  auth(UserRole.admin, UserRole.moderator),
+  QuizProgressControllers.removeWinnerFromLeaderboard
+);
+
 // Claim reward (Coins or Payment)
 router.post("/:quizId/claim-reward", QuizProgressControllers.claimReward);
 

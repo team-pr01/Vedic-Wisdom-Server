@@ -39,6 +39,24 @@ const getAllQuizzes = (0, catchAsync_1.default)((req, res) => __awaiter(void 0, 
         data: result,
     });
 }));
+const getAllQuizzesForAdmin = (0, catchAsync_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
+    const { keyword, status, type, isLeaderboardPublished, skip = "0", limit = "10", } = req.query;
+    const result = yield quiz_services_1.QuizService.getAllQuizzesForAdmin({
+        keyword: keyword,
+        status: status,
+        type: type,
+        isLeaderboardPublished: isLeaderboardPublished,
+    }, Number(skip), Number(limit));
+    (0, sendResponse_1.default)(res, {
+        statusCode: http_status_1.default.OK,
+        success: true,
+        message: "Quizzes fetched successfully for admin.",
+        data: {
+            quizzes: result.data,
+            meta: result.meta,
+        },
+    });
+}));
 // Get active quizzes
 const getActiveQuizzes = (0, catchAsync_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
     const { keyword, name, type, skip = "0", limit = "10" } = req.query;
@@ -57,6 +75,26 @@ const getQuizQuestionsByLevelNo = (0, catchAsync_1.default)((req, res) => __awai
         statusCode: http_status_1.default.OK,
         success: true,
         message: "Level questions fetched successfully",
+        data: result,
+    });
+}));
+const getQuizQuestionsByLevelNoForAdmin = (0, catchAsync_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
+    const { quizId, levelNo } = req.params;
+    const result = yield quiz_services_1.QuizService.getQuizQuestionsByLevelNoForAdmin(quizId, Number(levelNo));
+    (0, sendResponse_1.default)(res, {
+        statusCode: http_status_1.default.OK,
+        success: true,
+        message: "Level questions fetched successfully",
+        data: result,
+    });
+}));
+const getLevelsByQuizId = (0, catchAsync_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
+    const { quizId } = req.params;
+    const result = yield quiz_services_1.QuizService.getLevelsByQuizId(quizId);
+    (0, sendResponse_1.default)(res, {
+        statusCode: http_status_1.default.OK,
+        success: true,
+        message: "Quiz levels fetched successfully",
         data: result,
     });
 }));
@@ -116,14 +154,43 @@ const submitLevelAnswers = (0, catchAsync_1.default)((req, res) => __awaiter(voi
         data: result,
     });
 }));
+// ---------------- ADD LEVEL ----------------
+const addLevelInQuiz = (0, catchAsync_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
+    const { quizId } = req.params;
+    const payload = req.body;
+    const result = yield quiz_services_1.QuizService.addLevelInQuiz(quizId, payload);
+    (0, sendResponse_1.default)(res, {
+        statusCode: http_status_1.default.CREATED,
+        success: true,
+        message: "Level added to quiz successfully",
+        data: result,
+    });
+}));
+// ---------------- UPDATE LEVEL ----------------
+const updateLevel = (0, catchAsync_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
+    const { quizId, levelNo } = req.params;
+    const payload = req.body;
+    const result = yield quiz_services_1.QuizService.updateLevel(quizId, Number(levelNo), payload);
+    (0, sendResponse_1.default)(res, {
+        statusCode: http_status_1.default.OK,
+        success: true,
+        message: "Level updated successfully",
+        data: result,
+    });
+}));
 exports.QuizController = {
     addQuiz,
     getAllQuizzes,
+    getAllQuizzesForAdmin,
     getActiveQuizzes,
     getQuizQuestionsByLevelNo,
+    getQuizQuestionsByLevelNoForAdmin,
+    getLevelsByQuizId,
     updateQuiz,
     deleteQuiz,
     getSingleQuizById,
     startQuiz,
-    submitLevelAnswers
+    submitLevelAnswers,
+    addLevelInQuiz,
+    updateLevel,
 };

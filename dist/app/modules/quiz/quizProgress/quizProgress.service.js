@@ -116,6 +116,73 @@ const getLeaderboard = (quizId, userId) => __awaiter(void 0, void 0, void 0, fun
         currency: ((_b = quiz.prize) === null || _b === void 0 ? void 0 : _b.currency) || "BDT",
     };
 });
+const getLeaderboardForAdmin = (quizId) => __awaiter(void 0, void 0, void 0, function* () {
+    const quiz = yield quiz_model_1.default.findById(quizId);
+    if (!quiz) {
+        throw new AppError_1.default(http_status_1.default.NOT_FOUND, "Quiz not found");
+    }
+    const completed = yield quizProgress_model_1.QuizProgress.find({ quizId, isCompleted: true })
+        .populate("userId", "name profilePicture email phoneNumber")
+        .lean();
+    // Total participants (all QuizProgress records for this quiz)
+    const totalParticipants = yield quizProgress_model_1.QuizProgress.countDocuments({ quizId });
+    // If any record already has a saved rank, respect rank ordering.
+    const hasSavedRanks = completed.some((c) => c.rank !== null && c.rank !== undefined);
+    const sorted = hasSavedRanks
+        ? completed.sort((a, b) => { var _a, _b; return ((_a = a.rank) !== null && _a !== void 0 ? _a : Infinity) - ((_b = b.rank) !== null && _b !== void 0 ? _b : Infinity); })
+        : completed.sort((a, b) => {
+            var _a, _b, _c, _d;
+            return ((_a = b.totalScore) !== null && _a !== void 0 ? _a : 0) - ((_b = a.totalScore) !== null && _b !== void 0 ? _b : 0) ||
+                ((_c = a.overallTimeTaken) !== null && _c !== void 0 ? _c : 0) - ((_d = b.overallTimeTaken) !== null && _d !== void 0 ? _d : 0);
+        });
+    const top10 = sorted.slice(0, 10);
+    const prizeKeys = [
+        "firstPrize",
+        "secondPrize",
+        "thirdPrize",
+        "fourthPrize",
+        "fifthPrize",
+        "sixthPrize",
+        "seventhPrize",
+        "eighthPrize",
+        "ninthPrize",
+        "tenthPrize",
+    ];
+    const leaderboard = top10.map((entry, index) => {
+        var _a, _b, _c, _d, _e;
+        const rank = hasSavedRanks ? ((_a = entry.rank) !== null && _a !== void 0 ? _a : index + 1) : index + 1;
+        const prizeKey = prizeKeys[rank - 1];
+        const user = entry.userId;
+        return {
+            progressId: entry._id,
+            rank,
+            userId: (user === null || user === void 0 ? void 0 : user._id) || null,
+            name: (user === null || user === void 0 ? void 0 : user.name) || "Unknown",
+            email: (user === null || user === void 0 ? void 0 : user.email) || "",
+            phoneNumber: (user === null || user === void 0 ? void 0 : user.phoneNumber) || "",
+            profilePicture: (user === null || user === void 0 ? void 0 : user.profilePicture) || null,
+            quizId: entry.quizId,
+            totalScore: (_b = entry.totalScore) !== null && _b !== void 0 ? _b : 0,
+            overallTimeTaken: (_c = entry.overallTimeTaken) !== null && _c !== void 0 ? _c : 0,
+            prizeAmount: Number(((_d = quiz.prize) === null || _d === void 0 ? void 0 : _d[prizeKey]) || 0),
+            currency: ((_e = quiz.prize) === null || _e === void 0 ? void 0 : _e.currency) || "৳",
+            isRewardClaimed: entry.isRewardClaimed || false,
+            isAddedManually: entry.isAddedManually || false,
+        };
+    });
+    return {
+        quizId: quiz._id,
+        quizName: quiz.name,
+        status: quiz.status,
+        type: quiz.type,
+        participationDeadline: quiz.participationDeadline,
+        isLeaderboardPublished: quiz.isLeaderboardPublished,
+        prize: quiz.prize,
+        totalParticipants,
+        totalCompleted: completed.length,
+        leaderboard,
+    };
+});
 // Claim Reward
 const claimReward = (quizId, userId, rewardClaimMethod, paymentDetails) => __awaiter(void 0, void 0, void 0, function* () {
     const progress = yield quizProgress_model_1.QuizProgress.findOne({ quizId, userId });
@@ -223,11 +290,101 @@ const submitCoinRequest = (quizId, userId) => __awaiter(void 0, void 0, void 0, 
     yield progress.save();
     return progress;
 });
+// Common helper: save ranks for the quiz
+const saveRanks = (quizId, leaderboard) => __awaiter(void 0, void 0, void 0, function* () {
+    if (!Array.isArray(leaderboard) || leaderboard.length === 0) {
+        throw new AppError_1.default(http_status_1.default.BAD_REQUEST, "Leaderboard data is required");
+    }
+    const bulkOps = leaderboard.map((entry, idx) => {
+        var _a;
+        const updateDoc = {
+            $set: Object.assign({ rank: Number((_a = entry.rank) !== null && _a !== void 0 ? _a : idx + 1), isCompleted: true }, (entry.isAddedManually ? { isAddedManually: true } : {})),
+            $setOnInsert: {
+                quizId,
+                userId: entry.userId,
+                totalScore: 0,
+                overallTimeTaken: 0,
+                isRewardClaimed: false,
+            },
+        };
+        // 👇 Only set isAddedManually on insert if NOT already in $set
+        if (!entry.isAddedManually) {
+            updateDoc.$setOnInsert.isAddedManually = false;
+        }
+        return {
+            updateOne: {
+                filter: { quizId, userId: entry.userId },
+                update: updateDoc,
+                upsert: true,
+            },
+        };
+    });
+    yield quizProgress_model_1.QuizProgress.bulkWrite(bulkOps);
+});
+// ---------------- SAVE DRAFT ----------------
+const saveLeaderboardDraft = (quizId, leaderboard) => __awaiter(void 0, void 0, void 0, function* () {
+    const quiz = yield quiz_model_1.default.findById(quizId);
+    if (!quiz) {
+        throw new AppError_1.default(http_status_1.default.NOT_FOUND, "Quiz not found");
+    }
+    yield saveRanks(quizId, leaderboard);
+    // Do NOT change isLeaderboardPublished
+    return { quizId, saved: true, published: quiz.isLeaderboardPublished };
+});
+// ---------------- PUBLISH LEADERBOARD ----------------
+const publishLeaderboard = (quizId, leaderboard) => __awaiter(void 0, void 0, void 0, function* () {
+    const quiz = yield quiz_model_1.default.findById(quizId);
+    if (!quiz) {
+        throw new AppError_1.default(http_status_1.default.NOT_FOUND, "Quiz not found");
+    }
+    yield saveRanks(quizId, leaderboard);
+    quiz.isLeaderboardPublished = true;
+    yield quiz.save();
+    return { quizId, saved: true, published: true };
+});
+const removeWinnerFromLeaderboard = (quizId, userId) => __awaiter(void 0, void 0, void 0, function* () {
+    if (!quizId || !userId) {
+        throw new AppError_1.default(http_status_1.default.BAD_REQUEST, "quizId and userId are required");
+    }
+    // Find the progress entry
+    const progress = yield quizProgress_model_1.QuizProgress.findOne({ quizId, userId });
+    if (!progress) {
+        throw new AppError_1.default(http_status_1.default.NOT_FOUND, "User is not in this quiz leaderboard");
+    }
+    // Only allow removing manually added winners
+    if (!progress.isAddedManually) {
+        throw new AppError_1.default(http_status_1.default.FORBIDDEN, "Only manually added winners can be removed");
+    }
+    yield quizProgress_model_1.QuizProgress.deleteOne({ _id: progress._id });
+    // Re-arrange remaining ranks sequentially (only if the leaderboard was ranked)
+    const remaining = yield quizProgress_model_1.QuizProgress.find({ quizId, isCompleted: true })
+        .sort({ rank: 1 })
+        .lean();
+    const rankedRemaining = remaining.filter((r) => r.rank !== null && r.rank !== undefined);
+    if (rankedRemaining.length > 0) {
+        const bulkOps = rankedRemaining.map((r, idx) => ({
+            updateOne: {
+                filter: { _id: r._id },
+                update: { $set: { rank: idx + 1 } },
+            },
+        }));
+        yield quizProgress_model_1.QuizProgress.bulkWrite(bulkOps);
+    }
+    return {
+        quizId,
+        removedUserId: userId,
+        message: "Manual winner removed successfully",
+    };
+});
 exports.QuizProgressServices = {
     getMyProgress,
     getMyAllProgress,
     getLeaderboard,
+    getLeaderboardForAdmin,
     claimReward,
     submitPaymentDetails,
     submitCoinRequest,
+    saveLeaderboardDraft,
+    publishLeaderboard,
+    removeWinnerFromLeaderboard,
 };

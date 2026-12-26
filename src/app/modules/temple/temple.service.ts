@@ -100,8 +100,6 @@ const addTemple = async (
         status,
     };
 
-    console.log("Final Temple Data:", JSON.stringify(templeData, null, 2));
-
     return Temple.create(templeData);
 };
 
@@ -316,7 +314,6 @@ const updateTemple = async (
     payload: any,
     files: Express.Multer.File[] = []
 ) => {
-    console.log(payload);
     const temple = await Temple.findById(templeId);
 
     if (!temple) {

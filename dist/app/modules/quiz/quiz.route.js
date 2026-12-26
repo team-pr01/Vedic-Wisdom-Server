@@ -16,10 +16,17 @@ router.post("/submit/:quizId/level/:levelNo", (0, auth_1.default)(auth_constants
 // Admin Routes
 router.post("/add", (0, auth_1.default)(auth_constants_1.UserRole.admin), quiz_controller_1.QuizController.addQuiz);
 router.get("/all", (0, auth_1.default)(auth_constants_1.UserRole.admin, auth_constants_1.UserRole.moderator), quiz_controller_1.QuizController.getAllQuizzes);
+router.get("/admin", (0, auth_1.default)(auth_constants_1.UserRole.admin, auth_constants_1.UserRole.moderator), quiz_controller_1.QuizController.getAllQuizzesForAdmin);
 router.get("/active", quiz_controller_1.QuizController.getActiveQuizzes);
-router.patch("/update/:id", (0, auth_1.default)(auth_constants_1.UserRole.admin), quiz_controller_1.QuizController.updateQuiz);
-router.delete("/delete/:id", (0, auth_1.default)(auth_constants_1.UserRole.admin), quiz_controller_1.QuizController.deleteQuiz);
+router.patch("/update/:id", (0, auth_1.default)(auth_constants_1.UserRole.admin, auth_constants_1.UserRole.moderator), quiz_controller_1.QuizController.updateQuiz);
+router.delete("/delete/:id", (0, auth_1.default)(auth_constants_1.UserRole.admin, auth_constants_1.UserRole.moderator), quiz_controller_1.QuizController.deleteQuiz);
+router.get("/levels/:quizId", (0, auth_1.default)(auth_constants_1.UserRole.admin, auth_constants_1.UserRole.moderator), quiz_controller_1.QuizController.getLevelsByQuizId);
+// Add a level to a quiz
+router.post("/level/add/:quizId", (0, auth_1.default)(auth_constants_1.UserRole.admin, auth_constants_1.UserRole.moderator), quiz_controller_1.QuizController.addLevelInQuiz);
+// Update a level in a quiz by level number
+router.patch("/level/update/:quizId/:levelNo", (0, auth_1.default)(auth_constants_1.UserRole.admin, auth_constants_1.UserRole.moderator), quiz_controller_1.QuizController.updateLevel);
 router.get("/:quizId/level/:levelNo", (0, auth_1.default)(auth_constants_1.UserRole.user, auth_constants_1.UserRole.admin, auth_constants_1.UserRole.moderator), quiz_controller_1.QuizController.getQuizQuestionsByLevelNo);
+router.get("/admin/:quizId/level/:levelNo", (0, auth_1.default)(auth_constants_1.UserRole.user, auth_constants_1.UserRole.admin, auth_constants_1.UserRole.moderator), quiz_controller_1.QuizController.getQuizQuestionsByLevelNoForAdmin);
 // User Routes
 router.get("/:id", quiz_controller_1.QuizController.getSingleQuizById);
 exports.QuizRoutes = router;

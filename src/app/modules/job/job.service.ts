@@ -146,6 +146,33 @@ const getAllJobs = async (
     );
 };
 
+const getAllJobsForAdmin = async (
+  filters: any = {},
+  skip = 0,
+  limit = 10
+) => {
+  const query = buildJobQuery(filters, {});
+
+  if (filters.status) {
+    query.status = filters.status;
+  }
+
+  delete query.isActive;
+
+  return infinitePaginate(
+    Job,
+    query,
+    skip,
+    limit,
+    [
+      {
+        path: "postedBy",
+        select: "name email",
+      },
+    ]
+  );
+};
+
 const getAllActiveJobs = async (
     filters: any = {},
     skip = 0,
@@ -239,32 +266,64 @@ const getMyPostedJobs = async (
 
 /* Update Job */
 const updateJob = async (
-    jobId: string,
-    payload: any,
-    file?: Express.Multer.File
+  jobId: string,
+  payload: any,
+  file?: Express.Multer.File
 ) => {
-    const existing = await Job.findById(jobId);
-    if (!existing) throw new AppError(httpStatus.NOT_FOUND, "Job not found");
+  const existing = await Job.findById(jobId);
+  if (!existing) {
+    throw new AppError(httpStatus.NOT_FOUND, "Job not found");
+  }
 
-    let uploadedUrl: string | undefined;
+  // 1. Parse JSON-stringified nested fields from FormData
+  const parsedPayload: any = { ...payload };
+  const jsonFields = [
+    "salary",
+    "company",
+    "location",
+    "requiredSkills",
+    "responsibilities",
+    "qualifications",
+  ];
 
-    if (file) {
-        const imageName = `job-${Date.now()}`;
-        const path = file.path;
-        const { secure_url } = await sendImageToCloudinary(imageName, path);
-        uploadedUrl = secure_url;
+  jsonFields.forEach((field) => {
+    if (typeof parsedPayload[field] === "string") {
+      try {
+        parsedPayload[field] = JSON.parse(parsedPayload[field]);
+      } catch {
+        // ignore invalid JSON
+      }
     }
+  });
 
-    if (uploadedUrl) {
-        payload["company.logo"] = uploadedUrl;
+  // 2. Upload new company logo if file is provided
+  let uploadedUrl: string | undefined;
+  if (file) {
+    const imageName = `job-${Date.now()}`;
+    const path = file.path;
+    const { secure_url } = await sendImageToCloudinary(imageName, path);
+    uploadedUrl = secure_url;
+  }
+
+  // 3. Merge logo into company object (NOT dot-notation key)
+  if (uploadedUrl) {
+    parsedPayload.company = {
+      ...(parsedPayload.company || existing.company || {}),
+      logo: uploadedUrl,
+    };
+  }
+
+  // 4. Update with $set so nested fields merge properly
+  const result = await Job.findByIdAndUpdate(
+    jobId,
+    { $set: parsedPayload },
+    {
+      new: true,
+      runValidators: true,
     }
+  );
 
-    const result = await Job.findByIdAndUpdate(jobId, payload, {
-        new: true,
-        runValidators: true,
-    });
-
-    return result;
+  return result;
 };
 
 /* Delete Job */
@@ -310,6 +369,7 @@ const updateStatus = async (jobId: string, status: string) => {
 export const JobServices = {
     postJob,
     getAllJobs,
+    getAllJobsForAdmin,
     getAllActiveJobs,
     getSingleJobById,
     getMyPostedJobs,

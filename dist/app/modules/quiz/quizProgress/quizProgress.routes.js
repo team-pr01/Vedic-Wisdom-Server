@@ -20,6 +20,10 @@ router.post("/submit-coin-request/:quizId", (0, auth_1.default)(auth_constants_1
 router.get("/:quizId/progress", quizProgress_controller_1.QuizProgressControllers.getMyProgress);
 // Get leaderboard for a quiz (Can be public, but auth doesn't hurt)
 router.get("/:quizId/leaderboard", quizProgress_controller_1.QuizProgressControllers.getLeaderboard);
+router.get("/:quizId/leaderboard/admin", (0, auth_1.default)(auth_constants_1.UserRole.admin, auth_constants_1.UserRole.moderator), quizProgress_controller_1.QuizProgressControllers.getLeaderboardForAdmin);
+router.patch("/:quizId/leaderboard/save-draft", (0, auth_1.default)(auth_constants_1.UserRole.admin, auth_constants_1.UserRole.moderator), quizProgress_controller_1.QuizProgressControllers.saveLeaderboardDraft);
+router.patch("/:quizId/leaderboard/publish", (0, auth_1.default)(auth_constants_1.UserRole.admin, auth_constants_1.UserRole.moderator), quizProgress_controller_1.QuizProgressControllers.publishLeaderboard);
+router.delete("/:quizId/leaderboard/winner/remove/:userId", (0, auth_1.default)(auth_constants_1.UserRole.admin, auth_constants_1.UserRole.moderator), quizProgress_controller_1.QuizProgressControllers.removeWinnerFromLeaderboard);
 // Claim reward (Coins or Payment)
 router.post("/:quizId/claim-reward", quizProgress_controller_1.QuizProgressControllers.claimReward);
 exports.QuizProgressRoutes = router;

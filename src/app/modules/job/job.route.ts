@@ -15,6 +15,7 @@ router.post(
 
 router.get("/all", auth(UserRole.admin, UserRole.moderator), JobControllers.getAllJobs);
 router.get("/", JobControllers.getAllActiveJobs);
+router.get("/admin", JobControllers.getAllJobsForAdmin);
 
 router.get(
     "/my-posted",

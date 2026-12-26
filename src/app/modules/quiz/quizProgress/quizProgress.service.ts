@@ -114,6 +114,84 @@ const getLeaderboard = async (quizId: string, userId: string) => {
   };
 };
 
+const getLeaderboardForAdmin = async (quizId: string) => {
+  const quiz = await Quiz.findById(quizId);
+  if (!quiz) {
+    throw new AppError(httpStatus.NOT_FOUND, "Quiz not found");
+  }
+
+  const completed = await QuizProgress.find({ quizId, isCompleted: true })
+    .populate("userId", "name profilePicture email phoneNumber")
+    .lean();
+
+  // Total participants (all QuizProgress records for this quiz)
+  const totalParticipants = await QuizProgress.countDocuments({ quizId });
+
+  // If any record already has a saved rank, respect rank ordering.
+  const hasSavedRanks = completed.some(
+    (c) => c.rank !== null && c.rank !== undefined
+  );
+
+  const sorted = hasSavedRanks
+    ? completed.sort((a, b) => (a.rank ?? Infinity) - (b.rank ?? Infinity))
+    : completed.sort(
+        (a, b) =>
+          (b.totalScore ?? 0) - (a.totalScore ?? 0) ||
+          (a.overallTimeTaken ?? 0) - (b.overallTimeTaken ?? 0)
+      );
+
+  const top10 = sorted.slice(0, 10);
+
+  const prizeKeys = [
+    "firstPrize",
+    "secondPrize",
+    "thirdPrize",
+    "fourthPrize",
+    "fifthPrize",
+    "sixthPrize",
+    "seventhPrize",
+    "eighthPrize",
+    "ninthPrize",
+    "tenthPrize",
+  ];
+
+  const leaderboard = top10.map((entry, index) => {
+    const rank = hasSavedRanks ? (entry.rank ?? index + 1) : index + 1;
+    const prizeKey = prizeKeys[rank - 1] as keyof typeof quiz.prize;
+    const user = entry.userId as any;
+
+    return {
+      progressId: entry._id,
+      rank,
+      userId: user?._id || null,
+      name: user?.name || "Unknown",
+      email: user?.email || "",
+      phoneNumber: user?.phoneNumber || "",
+      profilePicture: user?.profilePicture || null,
+      quizId: entry.quizId,
+      totalScore: entry.totalScore ?? 0,
+      overallTimeTaken: entry.overallTimeTaken ?? 0,
+      prizeAmount: Number(quiz.prize?.[prizeKey] || 0),
+      currency: quiz.prize?.currency || "৳",
+      isRewardClaimed: entry.isRewardClaimed || false,
+      isAddedManually: entry.isAddedManually || false,
+    };
+  });
+
+  return {
+    quizId: quiz._id,
+    quizName: quiz.name,
+    status: quiz.status,
+    type: quiz.type,
+    participationDeadline: quiz.participationDeadline,
+    isLeaderboardPublished: quiz.isLeaderboardPublished,
+    prize: quiz.prize,
+    totalParticipants,
+    totalCompleted: completed.length,
+    leaderboard,
+  };
+};
+
 // Claim Reward
 const claimReward = async (
     quizId: string,
@@ -259,12 +337,146 @@ const submitCoinRequest = async (quizId: string, userId: string) => {
   return progress;
 };
 
+// Common helper: save ranks for the quiz
+const saveRanks = async (
+  quizId: string,
+  leaderboard: { userId: string; rank: number; isAddedManually?: boolean }[]
+) => {
+  if (!Array.isArray(leaderboard) || leaderboard.length === 0) {
+    throw new AppError(httpStatus.BAD_REQUEST, "Leaderboard data is required");
+  }
+
+  const bulkOps = leaderboard.map((entry, idx) => {
+    const updateDoc: any = {
+      $set: {
+        rank: Number(entry.rank ?? idx + 1),
+        isCompleted: true,
+        ...(entry.isAddedManually ? { isAddedManually: true } : {}),
+      },
+      $setOnInsert: {
+        quizId,
+        userId: entry.userId,
+        totalScore: 0,
+        overallTimeTaken: 0,
+        isRewardClaimed: false,
+      },
+    };
+
+    // 👇 Only set isAddedManually on insert if NOT already in $set
+    if (!entry.isAddedManually) {
+      updateDoc.$setOnInsert.isAddedManually = false;
+    }
+
+    return {
+      updateOne: {
+        filter: { quizId, userId: entry.userId },
+        update: updateDoc,
+        upsert: true,
+      },
+    };
+  });
+
+ await QuizProgress.bulkWrite(bulkOps);
+};
+
+// ---------------- SAVE DRAFT ----------------
+const saveLeaderboardDraft = async (
+  quizId: string,
+  leaderboard: { userId: string; rank: number; isAddedManually?: boolean }[]
+) => {
+  const quiz = await Quiz.findById(quizId);
+  if (!quiz) {
+    throw new AppError(httpStatus.NOT_FOUND, "Quiz not found");
+  }
+
+  await saveRanks(quizId, leaderboard);
+
+  // Do NOT change isLeaderboardPublished
+  return { quizId, saved: true, published: quiz.isLeaderboardPublished };
+};
+
+// ---------------- PUBLISH LEADERBOARD ----------------
+const publishLeaderboard = async (
+  quizId: string,
+  leaderboard: { userId: string; rank: number; isAddedManually?: boolean }[]
+) => {
+  const quiz = await Quiz.findById(quizId);
+  if (!quiz) {
+    throw new AppError(httpStatus.NOT_FOUND, "Quiz not found");
+  }
+
+  await saveRanks(quizId, leaderboard);
+
+  quiz.isLeaderboardPublished = true;
+  await quiz.save();
+
+  return { quizId, saved: true, published: true };
+};
+
+const removeWinnerFromLeaderboard = async (quizId: string, userId: string) => {
+  if (!quizId || !userId) {
+    throw new AppError(
+      httpStatus.BAD_REQUEST,
+      "quizId and userId are required"
+    );
+  }
+
+  // Find the progress entry
+  const progress = await QuizProgress.findOne({ quizId, userId });
+
+  if (!progress) {
+    throw new AppError(
+      httpStatus.NOT_FOUND,
+      "User is not in this quiz leaderboard"
+    );
+  }
+
+  // Only allow removing manually added winners
+  if (!progress.isAddedManually) {
+    throw new AppError(
+      httpStatus.FORBIDDEN,
+      "Only manually added winners can be removed"
+    );
+  }
+
+  await QuizProgress.deleteOne({ _id: progress._id });
+
+  // Re-arrange remaining ranks sequentially (only if the leaderboard was ranked)
+  const remaining = await QuizProgress.find({ quizId, isCompleted: true })
+    .sort({ rank: 1 })
+    .lean();
+
+  const rankedRemaining = remaining.filter(
+    (r) => r.rank !== null && r.rank !== undefined
+  );
+
+  if (rankedRemaining.length > 0) {
+    const bulkOps = rankedRemaining.map((r, idx) => ({
+      updateOne: {
+        filter: { _id: r._id },
+        update: { $set: { rank: idx + 1 } },
+      },
+    }));
+    await QuizProgress.bulkWrite(bulkOps);
+  }
+
+  return {
+    quizId,
+    removedUserId: userId,
+    message: "Manual winner removed successfully",
+  };
+};
+
 
 export const QuizProgressServices = {
     getMyProgress,
     getMyAllProgress,
     getLeaderboard,
+    getLeaderboardForAdmin,
     claimReward,
     submitPaymentDetails,
     submitCoinRequest,
+    saveLeaderboardDraft,
+    publishLeaderboard,
+    removeWinnerFromLeaderboard,
 };

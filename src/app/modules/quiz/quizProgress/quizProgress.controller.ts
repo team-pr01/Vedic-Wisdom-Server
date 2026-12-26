@@ -3,7 +3,6 @@ import { QuizProgressServices } from "./quizProgress.service";
 import catchAsync from "../../../utils/catchAsync";
 import sendResponse from "../../../utils/sendResponse";
 
-
 const getMyProgress = catchAsync(async (req, res) => {
   const { quizId } = req.params;
   const userId = req.user.userId;
@@ -35,7 +34,20 @@ const getLeaderboard = catchAsync(async (req, res) => {
   const { quizId } = req.params;
   const userId = req.user.userId;
 
-  const result = await QuizProgressServices.getLeaderboard(quizId,userId);
+  const result = await QuizProgressServices.getLeaderboard(quizId, userId);
+
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: "Leaderboard fetched successfully",
+    data: result,
+  });
+});
+
+const getLeaderboardForAdmin = catchAsync(async (req, res) => {
+  const { quizId } = req.params;
+
+  const result = await QuizProgressServices.getLeaderboardForAdmin(quizId);
 
   sendResponse(res, {
     statusCode: httpStatus.OK,
@@ -98,13 +110,59 @@ const submitCoinRequest = catchAsync(async (req, res) => {
   });
 });
 
+const saveLeaderboardDraft = catchAsync(async (req, res) => {
+  const { quizId } = req.params;
+  const { leaderboard } = req.body;
 
+  const result = await QuizProgressServices.saveLeaderboardDraft(quizId, leaderboard);
+
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: "Leaderboard draft saved successfully",
+    data: result,
+  });
+});
+
+const publishLeaderboard = catchAsync(async (req, res) => {
+  const { quizId } = req.params;
+  const { leaderboard } = req.body;
+
+  const result = await QuizProgressServices.publishLeaderboard(quizId, leaderboard);
+
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: "Leaderboard published successfully",
+    data: result,
+  });
+});
+
+const removeWinnerFromLeaderboard = catchAsync(async (req, res) => {
+  const { quizId, userId } = req.params;
+
+  const result = await QuizProgressServices.removeWinnerFromLeaderboard(
+    quizId,
+    userId
+  );
+
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: "Winner removed from leaderboard successfully",
+    data: result,
+  });
+});
 
 export const QuizProgressControllers = {
   getMyProgress,
   getMyAllProgress,
   getLeaderboard,
+  getLeaderboardForAdmin,
   claimReward,
   submitPaymentDetails,
   submitCoinRequest,
+  saveLeaderboardDraft,
+  publishLeaderboard,
+  removeWinnerFromLeaderboard,
 };

@@ -106,7 +106,6 @@ const addTemple = (user_1, payload_1, ...args_1) => __awaiter(void 0, [user_1, p
         createdBy: user.userId,
         status,
     };
-    console.log("Final Temple Data:", JSON.stringify(templeData, null, 2));
     return temple_model_1.Temple.create(templeData);
 });
 // Helper function to convert YouTube URLs to embed URLs
@@ -258,7 +257,6 @@ const getSingleTempleById = (templeId) => __awaiter(void 0, void 0, void 0, func
 //    UPDATE
 const updateTemple = (templeId_1, user_1, payload_1, ...args_1) => __awaiter(void 0, [templeId_1, user_1, payload_1, ...args_1], void 0, function* (templeId, user, payload, files = []) {
     var _a, _b;
-    console.log(payload);
     const temple = yield temple_model_1.Temple.findById(templeId);
     if (!temple) {
         throw new AppError_1.default(http_status_1.default.NOT_FOUND, "Temple not found");

@@ -18,7 +18,7 @@ const TempleSchema = new Schema<TTemple>(
 
         location: {
             address: { type: String, required: true },
-            city: { type: String, required: true, index: true },
+            city: { type: String, index: true },
             state: { type: String, required: true },
             country: { type: String, required: true, index: true },
             googleMapUrl: String,

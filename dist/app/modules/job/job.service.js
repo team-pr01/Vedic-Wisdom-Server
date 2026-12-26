@@ -120,6 +120,19 @@ const getAllJobs = (...args_1) => __awaiter(void 0, [...args_1], void 0, functio
         },
     ]);
 });
+const getAllJobsForAdmin = (...args_1) => __awaiter(void 0, [...args_1], void 0, function* (filters = {}, skip = 0, limit = 10) {
+    const query = buildJobQuery(filters, {});
+    if (filters.status) {
+        query.status = filters.status;
+    }
+    delete query.isActive;
+    return (0, infinitePaginate_1.infinitePaginate)(job_model_1.default, query, skip, limit, [
+        {
+            path: "postedBy",
+            select: "name email",
+        },
+    ]);
+});
 const getAllActiveJobs = (...args_1) => __awaiter(void 0, [...args_1], void 0, function* (filters = {}, skip = 0, limit = 10) {
     const query = buildJobQuery(filters, { status: "active" });
     return (0, infinitePaginate_1.infinitePaginate)(job_model_1.default, query, skip, limit, [
@@ -177,8 +190,30 @@ const getMyPostedJobs = (userId_1, ...args_1) => __awaiter(void 0, [userId_1, ..
 /* Update Job */
 const updateJob = (jobId, payload, file) => __awaiter(void 0, void 0, void 0, function* () {
     const existing = yield job_model_1.default.findById(jobId);
-    if (!existing)
+    if (!existing) {
         throw new AppError_1.default(http_status_1.default.NOT_FOUND, "Job not found");
+    }
+    // 1. Parse JSON-stringified nested fields from FormData
+    const parsedPayload = Object.assign({}, payload);
+    const jsonFields = [
+        "salary",
+        "company",
+        "location",
+        "requiredSkills",
+        "responsibilities",
+        "qualifications",
+    ];
+    jsonFields.forEach((field) => {
+        if (typeof parsedPayload[field] === "string") {
+            try {
+                parsedPayload[field] = JSON.parse(parsedPayload[field]);
+            }
+            catch (_a) {
+                // ignore invalid JSON
+            }
+        }
+    });
+    // 2. Upload new company logo if file is provided
     let uploadedUrl;
     if (file) {
         const imageName = `job-${Date.now()}`;
@@ -186,10 +221,12 @@ const updateJob = (jobId, payload, file) => __awaiter(void 0, void 0, void 0, fu
         const { secure_url } = yield (0, sendImageToCloudinary_1.sendImageToCloudinary)(imageName, path);
         uploadedUrl = secure_url;
     }
+    // 3. Merge logo into company object (NOT dot-notation key)
     if (uploadedUrl) {
-        payload["company.logo"] = uploadedUrl;
+        parsedPayload.company = Object.assign(Object.assign({}, (parsedPayload.company || existing.company || {})), { logo: uploadedUrl });
     }
-    const result = yield job_model_1.default.findByIdAndUpdate(jobId, payload, {
+    // 4. Update with $set so nested fields merge properly
+    const result = yield job_model_1.default.findByIdAndUpdate(jobId, { $set: parsedPayload }, {
         new: true,
         runValidators: true,
     });
@@ -223,6 +260,7 @@ const updateStatus = (jobId, status) => __awaiter(void 0, void 0, void 0, functi
 exports.JobServices = {
     postJob,
     getAllJobs,
+    getAllJobsForAdmin,
     getAllActiveJobs,
     getSingleJobById,
     getMyPostedJobs,

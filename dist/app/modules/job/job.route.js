@@ -13,6 +13,7 @@ const router = express_1.default.Router();
 router.post("/post", (0, auth_1.default)(auth_constants_1.UserRole.admin, auth_constants_1.UserRole.moderator, auth_constants_1.UserRole.user), multer_config_1.multerUpload.single("file"), job_controller_1.JobControllers.postJob);
 router.get("/all", (0, auth_1.default)(auth_constants_1.UserRole.admin, auth_constants_1.UserRole.moderator), job_controller_1.JobControllers.getAllJobs);
 router.get("/", job_controller_1.JobControllers.getAllActiveJobs);
+router.get("/admin", job_controller_1.JobControllers.getAllJobsForAdmin);
 router.get("/my-posted", (0, auth_1.default)(auth_constants_1.UserRole.admin, auth_constants_1.UserRole.moderator, auth_constants_1.UserRole.user), job_controller_1.JobControllers.getMyPostedJobs);
 router.get("/:jobId", job_controller_1.JobControllers.getSingleJobById);
 router.put("/update/:jobId", (0, auth_1.default)(auth_constants_1.UserRole.admin, auth_constants_1.UserRole.moderator, auth_constants_1.UserRole.user), multer_config_1.multerUpload.single("file"), job_controller_1.JobControllers.updateJob);
