@@ -36,13 +36,15 @@ const quizProgressSchema = new Schema<TQuizProgress>(
     totalCorrectAnswers: { type: Number, default: 0 },
     overallTimeTaken: { type: Number, default: 0 },
     isCompleted: { type: Boolean, default: false },
-    
+
     // Reward Tracking
-   rank: {
+    rank: {
       type: Number,
       default: null,
     },
     prizeAmountWon: { type: Number },
+    coinAmountWon: { type: Number },
+
     isRewardClaimed: { type: Boolean, default: false },
     rewardClaimMethod: { type: String, enum: ["coins", "payment"] },
     paymentDetails: {
@@ -52,7 +54,10 @@ const quizProgressSchema = new Schema<TQuizProgress>(
       routingNumber: { type: String },
       accountNumber: { type: String },
     },
-     isAddedManually: {
+    rewardClaimedAt: {
+      type: Date,
+    },
+    isAddedManually: {
       type: Boolean,
       default: false,
     },

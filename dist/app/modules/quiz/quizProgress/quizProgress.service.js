@@ -259,8 +259,8 @@ const submitPaymentDetails = (quizId, userId, paymentDetails) => __awaiter(void 
     yield progress.save();
     return progress;
 });
-const submitCoinRequest = (quizId, userId) => __awaiter(void 0, void 0, void 0, function* () {
-    var _a;
+const submitCoinRequest = (quizId, userId, coinAmountWon) => __awaiter(void 0, void 0, void 0, function* () {
+    var _a, _b;
     const progress = yield quizProgress_model_1.QuizProgress.findOne({ quizId, userId });
     if (!progress) {
         throw new AppError_1.default(http_status_1.default.NOT_FOUND, "Quiz progress not found");
@@ -274,36 +274,59 @@ const submitCoinRequest = (quizId, userId) => __awaiter(void 0, void 0, void 0, 
     const quiz = yield quiz_model_1.default.findById(quizId);
     if (!quiz)
         throw new AppError_1.default(http_status_1.default.NOT_FOUND, "Quiz not found");
-    // 1. Calculate Rank Dynamically
-    const rank = (yield quizProgress_model_1.QuizProgress.countDocuments({
-        quizId,
-        isCompleted: true,
-        $or: [
-            { totalScore: { $gt: progress.totalScore } },
-            {
-                totalScore: progress.totalScore,
-                overallTimeTaken: { $lt: progress.overallTimeTaken },
-            },
-        ],
-    })) + 1;
+    // 1. Determine rank
+    // ✅ Use the saved/published rank if it exists; otherwise compute dynamically
+    let rank = (_a = progress.rank) !== null && _a !== void 0 ? _a : null;
+    if (!rank) {
+        rank =
+            (yield quizProgress_model_1.QuizProgress.countDocuments({
+                quizId,
+                isCompleted: true,
+                $or: [
+                    { totalScore: { $gt: progress.totalScore } },
+                    {
+                        totalScore: progress.totalScore,
+                        overallTimeTaken: { $lt: progress.overallTimeTaken },
+                    },
+                ],
+            })) + 1;
+    }
     if (rank > 10) {
         throw new AppError_1.default(http_status_1.default.BAD_REQUEST, "You are not within the top 10 to claim a reward.");
     }
-    // 2. Calculate the prize based on the dynamic rank
+    // 2. Prize amount from the rank
     const prizeKeys = [
-        "firstPrize", "secondPrize", "thirdPrize", "fourthPrize", "fifthPrize",
-        "sixthPrize", "seventhPrize", "eighthPrize", "ninthPrize", "tenthPrize"
+        "firstPrize",
+        "secondPrize",
+        "thirdPrize",
+        "fourthPrize",
+        "fifthPrize",
+        "sixthPrize",
+        "seventhPrize",
+        "eighthPrize",
+        "ninthPrize",
+        "tenthPrize",
     ];
     const prizeKey = prizeKeys[rank - 1];
-    const prizeAmount = Number(((_a = quiz.prize) === null || _a === void 0 ? void 0 : _a[prizeKey]) || 0);
+    const prizeAmount = Number(((_b = quiz.prize) === null || _b === void 0 ? void 0 : _b[prizeKey]) || 0);
     if (prizeAmount <= 0) {
         throw new AppError_1.default(http_status_1.default.BAD_REQUEST, "No prize amount set for your rank.");
     }
-    // 3. Save the rank, prize, and request
-    progress.rank = rank;
+    // 3. Validate coin amount
+    const parsedCoinAmount = Number(coinAmountWon);
+    if (!parsedCoinAmount || parsedCoinAmount <= 0) {
+        throw new AppError_1.default(http_status_1.default.BAD_REQUEST, "Valid coinAmountWon is required.");
+    }
+    // 4. Save request — DO NOT overwrite an existing rank
+    // progress.rank already holds the final rank (published or computed)
+    if (!progress.rank) {
+        progress.rank = rank;
+    }
+    progress.prizeAmountWon = prizeAmount;
+    progress.coinAmountWon = parsedCoinAmount;
     progress.isRewardClaimed = true;
     progress.rewardClaimMethod = "coins";
-    progress.prizeAmountWon = prizeAmount;
+    progress.rewardClaimedAt = new Date();
     yield progress.save();
     return progress;
 });

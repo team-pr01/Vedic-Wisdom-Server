@@ -99,8 +99,9 @@ const submitPaymentDetails = catchAsync(async (req, res) => {
 const submitCoinRequest = catchAsync(async (req, res) => {
   const { quizId } = req.params;
   const userId = req.user.userId;
+  const { coinAmountWon } = req.body;
 
-  const result = await QuizProgressServices.submitCoinRequest(quizId, userId);
+  const result = await QuizProgressServices.submitCoinRequest(quizId, userId, coinAmountWon);
 
   sendResponse(res, {
     statusCode: httpStatus.OK,

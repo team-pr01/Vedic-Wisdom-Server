@@ -86,7 +86,8 @@ const submitPaymentDetails = (0, catchAsync_1.default)((req, res) => __awaiter(v
 const submitCoinRequest = (0, catchAsync_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
     const { quizId } = req.params;
     const userId = req.user.userId;
-    const result = yield quizProgress_service_1.QuizProgressServices.submitCoinRequest(quizId, userId);
+    const { coinAmountWon } = req.body;
+    const result = yield quizProgress_service_1.QuizProgressServices.submitCoinRequest(quizId, userId, coinAmountWon);
     (0, sendResponse_1.default)(res, {
         statusCode: http_status_1.default.OK,
         success: true,

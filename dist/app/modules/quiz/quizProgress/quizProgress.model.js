@@ -38,6 +38,7 @@ const quizProgressSchema = new mongoose_1.Schema({
         default: null,
     },
     prizeAmountWon: { type: Number },
+    coinAmountWon: { type: Number },
     isRewardClaimed: { type: Boolean, default: false },
     rewardClaimMethod: { type: String, enum: ["coins", "payment"] },
     paymentDetails: {
@@ -46,6 +47,9 @@ const quizProgressSchema = new mongoose_1.Schema({
         branchName: { type: String },
         routingNumber: { type: String },
         accountNumber: { type: String },
+    },
+    rewardClaimedAt: {
+        type: Date,
     },
     isAddedManually: {
         type: Boolean,

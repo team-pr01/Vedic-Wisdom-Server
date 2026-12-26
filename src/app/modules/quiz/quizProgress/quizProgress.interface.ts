@@ -25,6 +25,7 @@ export type TQuizProgress = {
   // Winner & Reward tracking
   rank?: number | null;
   prizeAmountWon?: number;
+  coinAmountWon?: number;
   isRewardClaimed: boolean;
   rewardClaimMethod?: "coins" | "payment";
   paymentDetails?: {
@@ -34,5 +35,6 @@ export type TQuizProgress = {
     routingNumber?: string;
     accountNumber: string;
   };
+  rewardClaimedAt?:Date;
   isAddedManually?:boolean;
 };

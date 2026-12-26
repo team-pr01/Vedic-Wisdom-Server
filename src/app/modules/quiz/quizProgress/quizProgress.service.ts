@@ -302,7 +302,11 @@ const submitPaymentDetails = async (
   return progress;
 };
 
-const submitCoinRequest = async (quizId: string, userId: string) => {
+const submitCoinRequest = async (
+  quizId: string,
+  userId: string,
+  coinAmountWon: number
+) => {
   const progress = await QuizProgress.findOne({ quizId, userId });
 
   if (!progress) {
@@ -310,51 +314,91 @@ const submitCoinRequest = async (quizId: string, userId: string) => {
   }
 
   if (!progress.isCompleted) {
-    throw new AppError(httpStatus.BAD_REQUEST, "You have not completed the quiz yet.");
+    throw new AppError(
+      httpStatus.BAD_REQUEST,
+      "You have not completed the quiz yet."
+    );
   }
 
   if (progress.isRewardClaimed) {
-    throw new AppError(httpStatus.BAD_REQUEST, "Reward has already been claimed.");
+    throw new AppError(
+      httpStatus.BAD_REQUEST,
+      "Reward has already been claimed."
+    );
   }
 
   const quiz = await Quiz.findById(quizId);
   if (!quiz) throw new AppError(httpStatus.NOT_FOUND, "Quiz not found");
 
-  // 1. Calculate Rank Dynamically
-  const rank = await QuizProgress.countDocuments({
-    quizId,
-    isCompleted: true,
-    $or: [
-      { totalScore: { $gt: progress.totalScore } },
-      {
-        totalScore: progress.totalScore,
-        overallTimeTaken: { $lt: progress.overallTimeTaken },
-      },
-    ],
-  }) + 1;
+  // 1. Determine rank
+  // ✅ Use the saved/published rank if it exists; otherwise compute dynamically
+  let rank: number | null = progress.rank ?? null;
 
-  if (rank > 10) {
-    throw new AppError(httpStatus.BAD_REQUEST, "You are not within the top 10 to claim a reward.");
+  if (!rank) {
+    rank =
+      (await QuizProgress.countDocuments({
+        quizId,
+        isCompleted: true,
+        $or: [
+          { totalScore: { $gt: progress.totalScore } },
+          {
+            totalScore: progress.totalScore,
+            overallTimeTaken: { $lt: progress.overallTimeTaken },
+          },
+        ],
+      })) + 1;
   }
 
-  // 2. Calculate the prize based on the dynamic rank
+  if (rank > 10) {
+    throw new AppError(
+      httpStatus.BAD_REQUEST,
+      "You are not within the top 10 to claim a reward."
+    );
+  }
+
+  // 2. Prize amount from the rank
   const prizeKeys = [
-    "firstPrize", "secondPrize", "thirdPrize", "fourthPrize", "fifthPrize",
-    "sixthPrize", "seventhPrize", "eighthPrize", "ninthPrize", "tenthPrize"
+    "firstPrize",
+    "secondPrize",
+    "thirdPrize",
+    "fourthPrize",
+    "fifthPrize",
+    "sixthPrize",
+    "seventhPrize",
+    "eighthPrize",
+    "ninthPrize",
+    "tenthPrize",
   ];
   const prizeKey = prizeKeys[rank - 1] as keyof typeof quiz.prize;
   const prizeAmount = Number(quiz.prize?.[prizeKey] || 0);
 
   if (prizeAmount <= 0) {
-    throw new AppError(httpStatus.BAD_REQUEST, "No prize amount set for your rank.");
+    throw new AppError(
+      httpStatus.BAD_REQUEST,
+      "No prize amount set for your rank."
+    );
   }
 
-  // 3. Save the rank, prize, and request
-  progress.rank = rank;
+  // 3. Validate coin amount
+  const parsedCoinAmount = Number(coinAmountWon);
+  if (!parsedCoinAmount || parsedCoinAmount <= 0) {
+    throw new AppError(
+      httpStatus.BAD_REQUEST,
+      "Valid coinAmountWon is required."
+    );
+  }
+
+  // 4. Save request — DO NOT overwrite an existing rank
+  // progress.rank already holds the final rank (published or computed)
+  if (!progress.rank) {
+    progress.rank = rank;
+  }
+  progress.prizeAmountWon = prizeAmount;
+  progress.coinAmountWon = parsedCoinAmount;
   progress.isRewardClaimed = true;
   progress.rewardClaimMethod = "coins";
-  progress.prizeAmountWon = prizeAmount;
-  
+  progress.rewardClaimedAt = new Date();
+
   await progress.save();
 
   return progress;
