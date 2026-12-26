@@ -58,6 +58,12 @@ router.delete(
   QuizProgressControllers.removeWinnerFromLeaderboard
 );
 
+router.patch(
+  "/:progressId/approve-payment-transaction",
+ auth(UserRole.admin, UserRole.moderator),
+  QuizProgressControllers.approvePaymentTransaction
+);
+
 // Claim reward (Coins or Payment)
 router.post("/:quizId/claim-reward", QuizProgressControllers.claimReward);
 

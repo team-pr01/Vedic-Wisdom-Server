@@ -39,6 +39,7 @@ const quizProgressSchema = new mongoose_1.Schema({
     },
     prizeAmountWon: { type: Number },
     coinAmountWon: { type: Number },
+    paymentStatus: { type: String, enum: ["pending", "processing", "completed"], default: "pending" },
     isRewardClaimed: { type: Boolean, default: false },
     rewardClaimMethod: { type: String, enum: ["coins", "payment"] },
     paymentDetails: {

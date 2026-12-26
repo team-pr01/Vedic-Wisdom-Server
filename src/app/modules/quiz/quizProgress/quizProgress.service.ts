@@ -192,10 +192,13 @@ const getLeaderboardForAdmin = async (quizId: string) => {
       // 🔽 Reward / Payment fields from QuizProgress
       prizeAmount: Number(quiz.prize?.[prizeKey] || 0),
       prizeAmountWon: Number(entry.prizeAmountWon || 0),
+      coinAmountWon: Number(entry.coinAmountWon || 0),
       currency: quiz.prize?.currency || "৳",
       isRewardClaimed: entry.isRewardClaimed || false,
       rewardClaimMethod: entry.rewardClaimMethod || null,
       paymentDetails: entry.paymentDetails || null,
+      rewardClaimedAt: entry.rewardClaimedAt || null,
+      paymentStatus: entry.paymentStatus || null,
 
       isAddedManually: entry.isAddedManually || false,
     };
@@ -534,6 +537,114 @@ const removeWinnerFromLeaderboard = async (quizId: string, userId: string) => {
   };
 };
 
+const approvePaymentTransaction = async (
+  progressId: string,
+  payload: {
+    rewardClaimMethod?: "coins" | "payment" | string;
+    paymentStatus?: "pending" | "processing" | "completed";
+  }
+) => {
+  const { rewardClaimMethod, paymentStatus } = payload || {};
+
+  const progress = await QuizProgress.findById(progressId);
+  if (!progress) {
+    throw new AppError(httpStatus.NOT_FOUND, "Quiz progress not found");
+  }
+
+  if (!progress.isRewardClaimed) {
+    throw new AppError(
+      httpStatus.BAD_REQUEST,
+      "This reward has not been claimed yet"
+    );
+  }
+
+  // Determine the effective claim method
+  const method = rewardClaimMethod || progress.rewardClaimMethod;
+
+  if (!method) {
+    throw new AppError(
+      httpStatus.BAD_REQUEST,
+      "rewardClaimMethod is required"
+    );
+  }
+
+  const isCoin = method === "coin" || method === "coins";
+  const isPayment = method === "payment";
+
+  // ---------- COIN ----------
+  if (isCoin) {
+    const coinAmount = Number(progress.coinAmountWon || 0);
+
+    if (coinAmount <= 0) {
+      throw new AppError(
+        httpStatus.BAD_REQUEST,
+        "Coin amount to credit is invalid"
+      );
+    }
+
+    // Prevent double-crediting if already approved
+    if (progress.paymentStatus === "completed") {
+      throw new AppError(
+        httpStatus.BAD_REQUEST,
+        "This coin reward has already been approved"
+      );
+    }
+
+    // Add coins to the user's wallet
+    const updatedUser = await User.findByIdAndUpdate(
+      progress.userId,
+      { $inc: { coins: coinAmount } },
+      { new: true }
+    );
+
+    if (!updatedUser) {
+      throw new AppError(httpStatus.NOT_FOUND, "User not found");
+    }
+
+    progress.rewardClaimMethod = "coins";
+    progress.paymentStatus = "completed";
+    await progress.save();
+
+    return {
+      progressId: progress._id,
+      userId: progress.userId,
+      rewardClaimMethod: "coins",
+      paymentStatus: progress.paymentStatus,
+      coinsAdded: coinAmount,
+      userTotalCoins: updatedUser.coins || 0,
+    };
+  }
+
+  // ---------- PAYMENT ----------
+  if (isPayment) {
+    if (
+      !paymentStatus ||
+      !["pending", "processing", "completed"].includes(paymentStatus)
+    ) {
+      throw new AppError(
+        httpStatus.BAD_REQUEST,
+        "Valid paymentStatus is required"
+      );
+    }
+
+    progress.rewardClaimMethod = "payment";
+    progress.paymentStatus = paymentStatus;
+    await progress.save();
+
+    return {
+      progressId: progress._id,
+      userId: progress.userId,
+      rewardClaimMethod: "payment",
+      paymentStatus: progress.paymentStatus,
+    };
+  }
+
+  throw new AppError(
+    httpStatus.BAD_REQUEST,
+    `Unsupported rewardClaimMethod: ${method}`
+  );
+};
+
 
 export const QuizProgressServices = {
     getMyProgress,
@@ -546,4 +657,5 @@ export const QuizProgressServices = {
     saveLeaderboardDraft,
     publishLeaderboard,
     removeWinnerFromLeaderboard,
+    approvePaymentTransaction
 };

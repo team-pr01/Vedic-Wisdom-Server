@@ -11,19 +11,20 @@ export type TLevelProgress = {
 export type TQuizProgress = {
   quizId: Types.ObjectId;
   userId: Types.ObjectId;
-  
+
   // Level tracking
   currentLevel: number;
   levelProgress: TLevelProgress[];
-  
+
   // Overall tracking (for Leaderboard)
   totalScore: number;
   totalCorrectAnswers: number;
   overallTimeTaken: number; // in seconds (for tie-breakers)
   isCompleted: boolean;
-  
+
   // Winner & Reward tracking
   rank?: number | null;
+  paymentStatus: "pending" | "processing" | "completed";
   prizeAmountWon?: number;
   coinAmountWon?: number;
   isRewardClaimed: boolean;
@@ -35,6 +36,6 @@ export type TQuizProgress = {
     routingNumber?: string;
     accountNumber: string;
   };
-  rewardClaimedAt?:Date;
-  isAddedManually?:boolean;
+  rewardClaimedAt?: Date;
+  isAddedManually?: boolean;
 };

@@ -155,6 +155,23 @@ const removeWinnerFromLeaderboard = catchAsync(async (req, res) => {
   });
 });
 
+const approvePaymentTransaction = catchAsync(async (req, res) => {
+  const { progressId } = req.params;
+  const { rewardClaimMethod, paymentStatus } = req.body;
+
+  const result = await QuizProgressServices.approvePaymentTransaction(
+    progressId,
+    { rewardClaimMethod, paymentStatus }
+  );
+
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: "Payment transaction updated successfully",
+    data: result,
+  });
+});
+
 export const QuizProgressControllers = {
   getMyProgress,
   getMyAllProgress,
@@ -166,4 +183,5 @@ export const QuizProgressControllers = {
   saveLeaderboardDraft,
   publishLeaderboard,
   removeWinnerFromLeaderboard,
+  approvePaymentTransaction,
 };

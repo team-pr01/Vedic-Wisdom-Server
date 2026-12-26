@@ -180,10 +180,13 @@ const getLeaderboardForAdmin = (quizId) => __awaiter(void 0, void 0, void 0, fun
             // 🔽 Reward / Payment fields from QuizProgress
             prizeAmount: Number(((_d = quiz.prize) === null || _d === void 0 ? void 0 : _d[prizeKey]) || 0),
             prizeAmountWon: Number(entry.prizeAmountWon || 0),
+            coinAmountWon: Number(entry.coinAmountWon || 0),
             currency: ((_e = quiz.prize) === null || _e === void 0 ? void 0 : _e.currency) || "৳",
             isRewardClaimed: entry.isRewardClaimed || false,
             rewardClaimMethod: entry.rewardClaimMethod || null,
             paymentDetails: entry.paymentDetails || null,
+            rewardClaimedAt: entry.rewardClaimedAt || null,
+            paymentStatus: entry.paymentStatus || null,
             isAddedManually: entry.isAddedManually || false,
         };
     });
@@ -416,6 +419,67 @@ const removeWinnerFromLeaderboard = (quizId, userId) => __awaiter(void 0, void 0
         message: "Manual winner removed successfully",
     };
 });
+const approvePaymentTransaction = (progressId, payload) => __awaiter(void 0, void 0, void 0, function* () {
+    const { rewardClaimMethod, paymentStatus } = payload || {};
+    const progress = yield quizProgress_model_1.QuizProgress.findById(progressId);
+    if (!progress) {
+        throw new AppError_1.default(http_status_1.default.NOT_FOUND, "Quiz progress not found");
+    }
+    if (!progress.isRewardClaimed) {
+        throw new AppError_1.default(http_status_1.default.BAD_REQUEST, "This reward has not been claimed yet");
+    }
+    // Determine the effective claim method
+    const method = rewardClaimMethod || progress.rewardClaimMethod;
+    if (!method) {
+        throw new AppError_1.default(http_status_1.default.BAD_REQUEST, "rewardClaimMethod is required");
+    }
+    const isCoin = method === "coin" || method === "coins";
+    const isPayment = method === "payment";
+    // ---------- COIN ----------
+    if (isCoin) {
+        const coinAmount = Number(progress.coinAmountWon || 0);
+        if (coinAmount <= 0) {
+            throw new AppError_1.default(http_status_1.default.BAD_REQUEST, "Coin amount to credit is invalid");
+        }
+        // Prevent double-crediting if already approved
+        if (progress.paymentStatus === "completed") {
+            throw new AppError_1.default(http_status_1.default.BAD_REQUEST, "This coin reward has already been approved");
+        }
+        // Add coins to the user's wallet
+        const updatedUser = yield auth_model_1.User.findByIdAndUpdate(progress.userId, { $inc: { coins: coinAmount } }, { new: true });
+        if (!updatedUser) {
+            throw new AppError_1.default(http_status_1.default.NOT_FOUND, "User not found");
+        }
+        progress.rewardClaimMethod = "coins";
+        progress.paymentStatus = "completed";
+        yield progress.save();
+        return {
+            progressId: progress._id,
+            userId: progress.userId,
+            rewardClaimMethod: "coins",
+            paymentStatus: progress.paymentStatus,
+            coinsAdded: coinAmount,
+            userTotalCoins: updatedUser.coins || 0,
+        };
+    }
+    // ---------- PAYMENT ----------
+    if (isPayment) {
+        if (!paymentStatus ||
+            !["pending", "processing", "completed"].includes(paymentStatus)) {
+            throw new AppError_1.default(http_status_1.default.BAD_REQUEST, "Valid paymentStatus is required");
+        }
+        progress.rewardClaimMethod = "payment";
+        progress.paymentStatus = paymentStatus;
+        yield progress.save();
+        return {
+            progressId: progress._id,
+            userId: progress.userId,
+            rewardClaimMethod: "payment",
+            paymentStatus: progress.paymentStatus,
+        };
+    }
+    throw new AppError_1.default(http_status_1.default.BAD_REQUEST, `Unsupported rewardClaimMethod: ${method}`);
+});
 exports.QuizProgressServices = {
     getMyProgress,
     getMyAllProgress,
@@ -427,4 +491,5 @@ exports.QuizProgressServices = {
     saveLeaderboardDraft,
     publishLeaderboard,
     removeWinnerFromLeaderboard,
+    approvePaymentTransaction
 };

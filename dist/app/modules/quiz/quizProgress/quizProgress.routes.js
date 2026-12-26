@@ -24,6 +24,7 @@ router.get("/:quizId/leaderboard/admin", (0, auth_1.default)(auth_constants_1.Us
 router.patch("/:quizId/leaderboard/save-draft", (0, auth_1.default)(auth_constants_1.UserRole.admin, auth_constants_1.UserRole.moderator), quizProgress_controller_1.QuizProgressControllers.saveLeaderboardDraft);
 router.patch("/:quizId/leaderboard/publish", (0, auth_1.default)(auth_constants_1.UserRole.admin, auth_constants_1.UserRole.moderator), quizProgress_controller_1.QuizProgressControllers.publishLeaderboard);
 router.delete("/:quizId/leaderboard/winner/remove/:userId", (0, auth_1.default)(auth_constants_1.UserRole.admin, auth_constants_1.UserRole.moderator), quizProgress_controller_1.QuizProgressControllers.removeWinnerFromLeaderboard);
+router.patch("/:progressId/approve-payment-transaction", (0, auth_1.default)(auth_constants_1.UserRole.admin, auth_constants_1.UserRole.moderator), quizProgress_controller_1.QuizProgressControllers.approvePaymentTransaction);
 // Claim reward (Coins or Payment)
 router.post("/:quizId/claim-reward", quizProgress_controller_1.QuizProgressControllers.claimReward);
 exports.QuizProgressRoutes = router;
