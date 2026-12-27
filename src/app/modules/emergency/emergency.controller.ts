@@ -31,18 +31,28 @@ const postEmergency = catchAsync(async (req, res) => {
 
 // Get all emergency posts with search and filter by status
 const getAllEmergencyPosts = catchAsync(async (req, res) => {
-  const { keyword, status } = req.query;
+  const {
+    keyword,
+    status,
+    skip = "0",
+    limit = "10",
+  } = req.query;
 
-  const result = await EmergencyServices.getAllEmergencyPosts({
-    keyword: keyword as string,
-    status: status as string,
-  });
+  const result = await EmergencyServices.getAllEmergencyPosts(
+    keyword as string,
+    status as string,
+    Number(skip),
+    Number(limit)
+  );
 
   sendResponse(res, {
     statusCode: httpStatus.OK,
     success: true,
-    message: "Emergency posts fetched successfully.",
-    data: result,
+    message: "Emergency posts fetched successfully",
+    data: {
+      emergencyPosts: result.data,
+      meta: result.meta,
+    },
   });
 });
 

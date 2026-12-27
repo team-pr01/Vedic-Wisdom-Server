@@ -52,9 +52,10 @@ const paymentFail = (0, catchAsync_1.default)((req, res) => __awaiter(void 0, vo
 }));
 // Get all subscriptions (admin)
 const getAllSubscriptions = (0, catchAsync_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
-    const { keyword, skip = "0", limit = "10" } = req.query;
+    const { keyword, status, skip = "0", limit = "10" } = req.query;
     const filters = {
         keyword: keyword,
+        status: status,
     };
     const result = yield subscription_service_1.SubscriptionServices.getAllSubscriptions(filters, Number(skip), Number(limit));
     (0, sendResponse_1.default)(res, {

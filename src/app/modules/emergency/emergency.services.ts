@@ -4,15 +4,8 @@ import AppError from "../../errors/AppError";
 import Product from "./emergency.model";
 import { TEmergency } from "./emergency.interface";
 import Emergency from "./emergency.model";
-import { sendSingleNotification } from "../../utils/sendSingleNotification";
-import { User } from "../auth/auth.model";
-import { Types } from "mongoose";
 import { sendNotificationToMultipleUsers } from "../../utils/sendNotificationToMultipleUsers";
-
-type TQuery = {
-  keyword?: string;
-  status?: string;
-};
+import { infinitePaginate } from "../../utils/infinitePaginate";
 
 const forwardMessageToOthers = async (payload: any) => {
   const { emergencyMessageId, userIds } = payload;
@@ -70,22 +63,34 @@ const postEmergency = async (payload: TEmergency) => {
   return result;
 };
 
-// Get all emergency posts with search and filter by status
-const getAllEmergencyPosts = async (query: TQuery) => {
-  const { keyword, status } = query;
-
-  const filter: any = {};
+const getAllEmergencyPosts = async (
+  keyword?: string,
+  status?: string,
+  skip = 0,
+  limit = 10
+) => {
+  const query: any = {};
 
   if (keyword) {
-    filter.message = { $regex: keyword, $options: "i" };
+    query.message = { $regex: keyword, $options: "i" };
   }
 
   if (status) {
-    filter.status = status;
+    query.status = status;
   }
 
-  const result = await Emergency.find(filter).populate("userId");
-  return result;
+  return infinitePaginate(
+    Emergency,
+    query,
+    skip,
+    limit,
+    [
+      {
+        path: "userId",
+        select: "name email profilePicture phoneNumber countryCode city state country",
+      },
+    ]
+  );
 };
 
 // Get single emergency post by id
@@ -104,18 +109,23 @@ const changeEmergencyPostStatus = async (
 ) => {
   const emergencyPost = await Emergency.findById(emergencyId);
   if (!emergencyPost) {
-    throw new Error("Emergency post not found");
+    throw new AppError(httpStatus.NOT_FOUND, "Emergency post not found");
   }
 
-  // Update status
-  emergencyPost.status = status;
+  const updateData: any = { status };
 
-  if (status === "resolved") {
-    emergencyPost.resolvedAt = new Date();
-  }
+if (status === "resolved") {
+  updateData.resolvedAt = new Date();
+} else {
+  updateData.resolvedAt = null; // optional reset
+}
 
-  await emergencyPost.save();
-  return emergencyPost;
+const result = await Emergency.findByIdAndUpdate(emergencyId, updateData, {
+  new: true,
+  runValidators: true,
+});
+
+return result;
 };
 
 // Update emergency post

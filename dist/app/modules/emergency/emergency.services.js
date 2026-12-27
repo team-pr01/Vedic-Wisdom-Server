@@ -19,6 +19,7 @@ const AppError_1 = __importDefault(require("../../errors/AppError"));
 const emergency_model_1 = __importDefault(require("./emergency.model"));
 const emergency_model_2 = __importDefault(require("./emergency.model"));
 const sendNotificationToMultipleUsers_1 = require("../../utils/sendNotificationToMultipleUsers");
+const infinitePaginate_1 = require("../../utils/infinitePaginate");
 const forwardMessageToOthers = (payload) => __awaiter(void 0, void 0, void 0, function* () {
     var _a, _b;
     const { emergencyMessageId, userIds } = payload;
@@ -57,18 +58,20 @@ const postEmergency = (payload) => __awaiter(void 0, void 0, void 0, function* (
     // await Promise.all(notificationPromises);
     return result;
 });
-// Get all emergency posts with search and filter by status
-const getAllEmergencyPosts = (query) => __awaiter(void 0, void 0, void 0, function* () {
-    const { keyword, status } = query;
-    const filter = {};
+const getAllEmergencyPosts = (keyword_1, status_1, ...args_1) => __awaiter(void 0, [keyword_1, status_1, ...args_1], void 0, function* (keyword, status, skip = 0, limit = 10) {
+    const query = {};
     if (keyword) {
-        filter.message = { $regex: keyword, $options: "i" };
+        query.message = { $regex: keyword, $options: "i" };
     }
     if (status) {
-        filter.status = status;
+        query.status = status;
     }
-    const result = yield emergency_model_2.default.find(filter).populate("userId");
-    return result;
+    return (0, infinitePaginate_1.infinitePaginate)(emergency_model_2.default, query, skip, limit, [
+        {
+            path: "userId",
+            select: "name email profilePicture phoneNumber countryCode city state country",
+        },
+    ]);
 });
 // Get single emergency post by id
 const getSingleEmergencyPostById = (emergencyId) => __awaiter(void 0, void 0, void 0, function* () {
@@ -82,15 +85,20 @@ const getSingleEmergencyPostById = (emergencyId) => __awaiter(void 0, void 0, vo
 const changeEmergencyPostStatus = (emergencyId, status) => __awaiter(void 0, void 0, void 0, function* () {
     const emergencyPost = yield emergency_model_2.default.findById(emergencyId);
     if (!emergencyPost) {
-        throw new Error("Emergency post not found");
+        throw new AppError_1.default(http_status_1.default.NOT_FOUND, "Emergency post not found");
     }
-    // Update status
-    emergencyPost.status = status;
+    const updateData = { status };
     if (status === "resolved") {
-        emergencyPost.resolvedAt = new Date();
+        updateData.resolvedAt = new Date();
     }
-    yield emergencyPost.save();
-    return emergencyPost;
+    else {
+        updateData.resolvedAt = null; // optional reset
+    }
+    const result = yield emergency_model_2.default.findByIdAndUpdate(emergencyId, updateData, {
+        new: true,
+        runValidators: true,
+    });
+    return result;
 });
 // Update emergency post
 const updateEmergencyPost = (emergencyId, payload) => __awaiter(void 0, void 0, void 0, function* () {

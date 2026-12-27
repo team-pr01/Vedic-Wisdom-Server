@@ -44,6 +44,7 @@ import { MessageRoutes } from "../modules/conversation/message/message.route";
 import { ReportRoutes } from "../modules/conversation/report/report.route";
 import { HeroBannerRoutes } from "../modules/heroBanner/heroBanner.route";
 import { AnnouncementRoutes } from "../modules/Announcement/announcement.route";
+import { SystemConfigurationRoutes } from "../modules/systemConfiguration/systemConfiguration.route";
 
 const router = Router();
 
@@ -227,6 +228,10 @@ const moduleRoutes = [
   {
     path: "/vedic-knowledge",
     route: VedicKnowledgeRoutes,
+  },
+  {
+    path: "/system-configuration",
+    route: SystemConfigurationRoutes,
   },
 ];
 

@@ -176,8 +176,16 @@ const getAllSubscriptions = async (
         query.$text = { $search: filters.keyword };
     }
 
+    if (filters.status) {
+        query.status = {
+            $regex: `^${filters.status}$`,
+            $options: "i",
+        };
+    }
+
     return infinitePaginate(Subscription, query, skip, limit, [
         { path: "userId", select: "name email phoneNumber" },
+        { path: "plan", select: "name currency monthlyPrice yearlyPrice" },
     ]);
 };
 

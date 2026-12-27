@@ -6,7 +6,6 @@ import { UserRole } from "../../auth/auth.constants";
 const router = express.Router();
 
 
-
 router.post(
   "/initiate-payment",
   auth(UserRole.user, UserRole.admin, UserRole.moderator),

@@ -44,10 +44,11 @@ const paymentFail = catchAsync(async (req, res) => {
 
 // Get all subscriptions (admin)
 const getAllSubscriptions = catchAsync(async (req, res) => {
-  const { keyword, skip = "0", limit = "10" } = req.query;
+  const { keyword, status, skip = "0", limit = "10" } = req.query;
 
   const filters = {
     keyword: keyword as string,
+    status: status as string,
   };
 
   const result = await SubscriptionServices.getAllSubscriptions(

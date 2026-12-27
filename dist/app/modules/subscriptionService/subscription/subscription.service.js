@@ -159,8 +159,15 @@ const getAllSubscriptions = (...args_1) => __awaiter(void 0, [...args_1], void 0
     if (filters.keyword) {
         query.$text = { $search: filters.keyword };
     }
+    if (filters.status) {
+        query.status = {
+            $regex: `^${filters.status}$`,
+            $options: "i",
+        };
+    }
     return (0, infinitePaginate_1.infinitePaginate)(subscription_model_1.default, query, skip, limit, [
         { path: "userId", select: "name email phoneNumber" },
+        { path: "plan", select: "name currency monthlyPrice yearlyPrice" },
     ]);
 });
 // Get user's subscriptions
