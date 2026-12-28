@@ -31,6 +31,7 @@ export type TPrize = {
 export type TQuiz = {
   type: "free" | "paid";
   name: string;
+  category: string;
   participationDeadline : Date;
   levels: TLevels[];
   prize: TPrize;

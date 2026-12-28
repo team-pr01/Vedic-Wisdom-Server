@@ -88,12 +88,15 @@ const getLeaderboard = (quizId, userId) => __awaiter(void 0, void 0, void 0, fun
             prizeAmount,
             currency: ((_c = quiz.prize) === null || _c === void 0 ? void 0 : _c.currency) || "৳",
             isRewardClaimed: entry.isRewardClaimed || false,
+            // 👇 New field
+            paymentStatus: entry.paymentStatus || "pending",
         };
     });
     // 4. Find the current user's rank
     let yourRank = null;
     let yourPrize = 0;
     let yourIsRewardClaimed = false;
+    let yourPaymentStatus = null; // 👈 New
     const userProgress = completed.find((entry) => { var _a; return String((_a = entry.userId) === null || _a === void 0 ? void 0 : _a._id) === String(userId); });
     if (userProgress) {
         if (useSavedRanks && userProgress.rank) {
@@ -120,12 +123,15 @@ const getLeaderboard = (quizId, userId) => __awaiter(void 0, void 0, void 0, fun
             yourPrize = Number(((_a = quiz.prize) === null || _a === void 0 ? void 0 : _a[yourPrizeKey]) || 0);
         }
         yourIsRewardClaimed = userProgress.isRewardClaimed || false;
+        // 👇 New field
+        yourPaymentStatus = userProgress.paymentStatus || "pending";
     }
     return {
         leaderboard,
         yourRank,
         yourPrize,
         yourIsRewardClaimed,
+        yourPaymentStatus, // 👈 New
         currency: ((_b = quiz.prize) === null || _b === void 0 ? void 0 : _b.currency) || "BDT",
     };
 });
@@ -177,7 +183,7 @@ const getLeaderboardForAdmin = (quizId) => __awaiter(void 0, void 0, void 0, fun
             quizId: entry.quizId,
             totalScore: (_b = entry.totalScore) !== null && _b !== void 0 ? _b : 0,
             overallTimeTaken: (_c = entry.overallTimeTaken) !== null && _c !== void 0 ? _c : 0,
-            // 🔽 Reward / Payment fields from QuizProgress
+            // Reward / Payment fields from QuizProgress
             prizeAmount: Number(((_d = quiz.prize) === null || _d === void 0 ? void 0 : _d[prizeKey]) || 0),
             prizeAmountWon: Number(entry.prizeAmountWon || 0),
             coinAmountWon: Number(entry.coinAmountWon || 0),
@@ -186,7 +192,7 @@ const getLeaderboardForAdmin = (quizId) => __awaiter(void 0, void 0, void 0, fun
             rewardClaimMethod: entry.rewardClaimMethod || null,
             paymentDetails: entry.paymentDetails || null,
             rewardClaimedAt: entry.rewardClaimedAt || null,
-            paymentStatus: entry.paymentStatus || null,
+            paymentStatus: entry.paymentStatus || "pending",
             isAddedManually: entry.isAddedManually || false,
         };
     });

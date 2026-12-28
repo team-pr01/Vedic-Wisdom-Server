@@ -82,6 +82,7 @@ const getLeaderboard = async (quizId: string, userId: string) => {
       prizeAmount,
       currency: quiz.prize?.currency || "৳",
       isRewardClaimed: entry.isRewardClaimed || false,
+      paymentStatus: entry.paymentStatus || "pending",
     };
   });
 
@@ -89,6 +90,7 @@ const getLeaderboard = async (quizId: string, userId: string) => {
   let yourRank: number | null = null;
   let yourPrize = 0;
   let yourIsRewardClaimed = false;
+  let yourPaymentStatus: string | null = null; // 👈 New
 
   const userProgress = completed.find(
     (entry: any) => String(entry.userId?._id) === String(userId)
@@ -120,6 +122,8 @@ const getLeaderboard = async (quizId: string, userId: string) => {
     }
 
     yourIsRewardClaimed = userProgress.isRewardClaimed || false;
+    // 👇 New field
+    yourPaymentStatus = userProgress.paymentStatus || "pending";
   }
 
   return {
@@ -127,6 +131,7 @@ const getLeaderboard = async (quizId: string, userId: string) => {
     yourRank,
     yourPrize,
     yourIsRewardClaimed,
+    yourPaymentStatus, // 👈 New
     currency: quiz.prize?.currency || "BDT",
   };
 };
@@ -189,7 +194,7 @@ const getLeaderboardForAdmin = async (quizId: string) => {
       totalScore: entry.totalScore ?? 0,
       overallTimeTaken: entry.overallTimeTaken ?? 0,
 
-      // 🔽 Reward / Payment fields from QuizProgress
+      // Reward / Payment fields from QuizProgress
       prizeAmount: Number(quiz.prize?.[prizeKey] || 0),
       prizeAmountWon: Number(entry.prizeAmountWon || 0),
       coinAmountWon: Number(entry.coinAmountWon || 0),
@@ -198,7 +203,7 @@ const getLeaderboardForAdmin = async (quizId: string) => {
       rewardClaimMethod: entry.rewardClaimMethod || null,
       paymentDetails: entry.paymentDetails || null,
       rewardClaimedAt: entry.rewardClaimedAt || null,
-      paymentStatus: entry.paymentStatus || null,
+      paymentStatus: entry.paymentStatus || "pending",
 
       isAddedManually: entry.isAddedManually || false,
     };

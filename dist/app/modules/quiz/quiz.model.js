@@ -76,6 +76,11 @@ const quizSchema = new mongoose_1.Schema({
         required: true,
         trim: true,
     },
+    category: {
+        type: String,
+        required: true,
+        trim: true,
+    },
     participationDeadline: {
         type: Date,
         default: null
