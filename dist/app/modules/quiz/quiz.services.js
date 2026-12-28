@@ -24,7 +24,7 @@ const addQuiz = (payload) => __awaiter(void 0, void 0, void 0, function* () {
     const result = yield quiz_model_1.default.create(payload);
     return result;
 });
-const getAllQuizzes = (keyword_1, name_1, status_1, type_1, ...args_1) => __awaiter(void 0, [keyword_1, name_1, status_1, type_1, ...args_1], void 0, function* (keyword, name, status, type, skip = 0, limit = 10) {
+const getAllQuizzes = (keyword_1, name_1, status_1, category_1, type_1, ...args_1) => __awaiter(void 0, [keyword_1, name_1, status_1, category_1, type_1, ...args_1], void 0, function* (keyword, name, status, category, type, skip = 0, limit = 10) {
     const query = {};
     if (keyword) {
         query.name = { $regex: keyword, $options: "i" };
@@ -35,20 +35,29 @@ const getAllQuizzes = (keyword_1, name_1, status_1, type_1, ...args_1) => __awai
     if (status) {
         query.status = status;
     }
+    if (category) {
+        query.category = category;
+    }
     if (type) {
         query.type = type;
     }
     return (0, infinitePaginate_1.infinitePaginate)(quiz_model_1.default, query, skip, limit, []);
 });
 // Get Active Quizzes (Users only)
-const getActiveQuizzes = (keyword_1, name_1, type_1, ...args_1) => __awaiter(void 0, [keyword_1, name_1, type_1, ...args_1], void 0, function* (keyword, name, type, skip = 0, limit = 10) {
-    const filter = { status: "active" };
+const getActiveQuizzes = (keyword_1, name_1, type_1, category_1, ...args_1) => __awaiter(void 0, [keyword_1, name_1, type_1, category_1, ...args_1], void 0, function* (keyword, name, type, category, skip = 0, limit = 10) {
+    const filter = {
+        status: "active",
+        //  Only return quizzes that have at least one level
+        "levels.0": { $exists: true },
+    };
     if (keyword)
         filter.name = { $regex: keyword, $options: "i" };
     if (name)
         filter.name = { $regex: name, $options: "i" };
     if (type)
         filter.type = type;
+    if (category)
+        filter.category = category;
     const result = yield (0, infinitePaginate_1.infinitePaginate)(quiz_model_1.default, filter, skip, limit, []);
     const sanitizedData = result.data.map((quiz) => {
         const quizObj = quiz.toObject ? quiz.toObject() : quiz;
@@ -76,6 +85,9 @@ const getAllQuizzesForAdmin = (...args_1) => __awaiter(void 0, [...args_1], void
     // Status filter (active | inactive | draft | etc.)
     if (filters.status) {
         query.status = filters.status;
+    }
+    if (filters.category) {
+        query.category = filters.category;
     }
     // Type filter
     if (filters.type) {

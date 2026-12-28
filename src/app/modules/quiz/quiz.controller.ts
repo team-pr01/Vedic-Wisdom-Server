@@ -18,12 +18,13 @@ const addQuiz = catchAsync(async (req, res) => {
 
 // Get all quizzes
 const getAllQuizzes = catchAsync(async (req, res) => {
-  const { keyword, name, status, type, skip = "0", limit = "10" } = req.query;
+  const { keyword, name, status, category, type, skip = "0", limit = "10" } = req.query;
 
   const result = await QuizService.getAllQuizzes(
     keyword as string,
     name as string,
     status as string,
+    category as string,
     type as string,
     Number(skip),
     Number(limit)
@@ -41,6 +42,7 @@ const getAllQuizzesForAdmin = catchAsync(async (req, res) => {
   const {
     keyword,
     status,
+    category,
     type,
     isLeaderboardPublished,
     skip = "0",
@@ -51,6 +53,7 @@ const getAllQuizzesForAdmin = catchAsync(async (req, res) => {
     {
       keyword: keyword as string,
       status: status as string,
+      category: category as string,
       type: type as string,
       isLeaderboardPublished: isLeaderboardPublished as string,
     },
@@ -71,12 +74,13 @@ const getAllQuizzesForAdmin = catchAsync(async (req, res) => {
 
 // Get active quizzes
 const getActiveQuizzes = catchAsync(async (req, res) => {
-  const { keyword, name, type, skip = "0", limit = "10" } = req.query;
+  const { keyword, name, type, category, skip = "0", limit = "10" } = req.query;
 
   const result = await QuizService.getActiveQuizzes(
     keyword as string,
     name as string,
     type as string,
+    category as string,
     Number(skip),
     Number(limit)
   );

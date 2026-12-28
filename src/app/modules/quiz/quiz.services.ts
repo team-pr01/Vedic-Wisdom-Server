@@ -16,6 +16,7 @@ const getAllQuizzes = async (
   keyword?: string,
   name?: string,
   status?: string,
+  category?: string,
   type?: string,
   skip = 0,
   limit = 10
@@ -34,6 +35,10 @@ const getAllQuizzes = async (
     query.status = status;
   }
 
+  if (category) {
+    query.category = category;
+  }
+
   if (type) {
     query.type = type;
   }
@@ -46,20 +51,26 @@ const getActiveQuizzes = async (
   keyword?: string,
   name?: string,
   type?: string,
+  category?: string,
   skip = 0,
   limit = 10
 ) => {
-  const filter: any = { status: "active" };
+  const filter: any = {
+    status: "active",
+    //  Only return quizzes that have at least one level
+    "levels.0": { $exists: true },
+  };
 
   if (keyword) filter.name = { $regex: keyword, $options: "i" };
   if (name) filter.name = { $regex: name, $options: "i" };
   if (type) filter.type = type;
+  if (category) filter.category = category;
 
   const result = await infinitePaginate(Quiz, filter, skip, limit, []);
 
   const sanitizedData = result.data.map((quiz: any) => {
     const quizObj = quiz.toObject ? quiz.toObject() : quiz;
-    
+
     if (quizObj.levels) {
       quizObj.levels = quizObj.levels.map((level: any) => {
         if (level.questions) {
@@ -76,7 +87,7 @@ const getActiveQuizzes = async (
 
   return {
     ...result,
-    data: sanitizedData
+    data: sanitizedData,
   };
 };
 
@@ -84,6 +95,7 @@ const getAllQuizzesForAdmin = async (
   filters: {
     keyword?: string;
     status?: string;
+    category?: string;
     type?: string;
     isLeaderboardPublished?: string | boolean;
   } = {},
@@ -100,6 +112,10 @@ const getAllQuizzesForAdmin = async (
   // Status filter (active | inactive | draft | etc.)
   if (filters.status) {
     query.status = filters.status;
+  }
+
+  if (filters.category) {
+    query.category = filters.category;
   }
 
   // Type filter

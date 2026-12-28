@@ -78,7 +78,7 @@ const quizSchema = new mongoose_1.Schema({
     },
     participationDeadline: {
         type: Date,
-        required: true,
+        default: null
     },
     levels: {
         type: [levelSchema],
@@ -86,7 +86,7 @@ const quizSchema = new mongoose_1.Schema({
     },
     prize: {
         type: prizeSchema,
-        required: true,
+        default: null
     },
     status: {
         type: String,

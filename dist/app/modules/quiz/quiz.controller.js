@@ -30,8 +30,8 @@ const addQuiz = (0, catchAsync_1.default)((req, res) => __awaiter(void 0, void 0
 }));
 // Get all quizzes
 const getAllQuizzes = (0, catchAsync_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
-    const { keyword, name, status, type, skip = "0", limit = "10" } = req.query;
-    const result = yield quiz_services_1.QuizService.getAllQuizzes(keyword, name, status, type, Number(skip), Number(limit));
+    const { keyword, name, status, category, type, skip = "0", limit = "10" } = req.query;
+    const result = yield quiz_services_1.QuizService.getAllQuizzes(keyword, name, status, category, type, Number(skip), Number(limit));
     (0, sendResponse_1.default)(res, {
         statusCode: http_status_1.default.OK,
         success: true,
@@ -40,10 +40,11 @@ const getAllQuizzes = (0, catchAsync_1.default)((req, res) => __awaiter(void 0, 
     });
 }));
 const getAllQuizzesForAdmin = (0, catchAsync_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
-    const { keyword, status, type, isLeaderboardPublished, skip = "0", limit = "10", } = req.query;
+    const { keyword, status, category, type, isLeaderboardPublished, skip = "0", limit = "10", } = req.query;
     const result = yield quiz_services_1.QuizService.getAllQuizzesForAdmin({
         keyword: keyword,
         status: status,
+        category: category,
         type: type,
         isLeaderboardPublished: isLeaderboardPublished,
     }, Number(skip), Number(limit));
@@ -59,8 +60,8 @@ const getAllQuizzesForAdmin = (0, catchAsync_1.default)((req, res) => __awaiter(
 }));
 // Get active quizzes
 const getActiveQuizzes = (0, catchAsync_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
-    const { keyword, name, type, skip = "0", limit = "10" } = req.query;
-    const result = yield quiz_services_1.QuizService.getActiveQuizzes(keyword, name, type, Number(skip), Number(limit));
+    const { keyword, name, type, category, skip = "0", limit = "10" } = req.query;
+    const result = yield quiz_services_1.QuizService.getActiveQuizzes(keyword, name, type, category, Number(skip), Number(limit));
     (0, sendResponse_1.default)(res, {
         statusCode: http_status_1.default.OK,
         success: true,

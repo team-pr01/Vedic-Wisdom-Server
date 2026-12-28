@@ -89,7 +89,7 @@ const quizSchema = new Schema<TQuiz>(
     },
     participationDeadline: {
       type: Date,
-      required: true,
+      default : null
     },
     levels: {
       type: [levelSchema],
@@ -97,7 +97,7 @@ const quizSchema = new Schema<TQuiz>(
     },
     prize: {
       type: prizeSchema,
-      required: true,
+      default : null
     },
     status: {
       type: String,
