@@ -5,8 +5,10 @@ import { User } from "../auth/auth.model";
 import { infinitePaginate } from "../../utils/infinitePaginate";
 import { deleteImageFromCloudinary, extractPublicId } from "../../utils/deleteImageFromCloudinary";
 import { sendImageToCloudinary } from "../../utils/sendImageToCloudinary";
-import { Types } from "mongoose";
+import mongoose, { Types } from "mongoose";
 import { Conversation } from "../conversation/conversation.model";
+import { SavedItem } from "../savedItem/savedBook.model";
+import { QuizProgress } from "../quiz/quizProgress/quizProgress.model";
 // import AppError from "../../errors/AppError";
 // import httpStatus from "http-status";
 // import { sendImageToCloudinary } from "../../utils/sendImageToCloudinary";
@@ -94,7 +96,7 @@ const getAllUsersForChat = async (
   }
 
   // 3. Join with Conversation to check status based on `requestedBy`
-    // 3. Join with Conversation to check status
+  // 3. Join with Conversation to check status
   pipeline.push(
     {
       $lookup: {
@@ -108,18 +110,18 @@ const getAllUsersForChat = async (
               $expr: {
                 $and: [
                   // Current user is in members (converted to string)
-                  { 
+                  {
                     $in: [
-                      { $toString: currentUserId }, 
+                      { $toString: currentUserId },
                       { $map: { input: "$members", as: "m", in: { $toString: "$$m" } } }
-                    ] 
+                    ]
                   },
                   // Other user is in members (converted to string)
-                  { 
+                  {
                     $in: [
-                      { $toString: "$$otherUserId" }, 
+                      { $toString: "$$otherUserId" },
                       { $map: { input: "$members", as: "m", in: { $toString: "$$m" } } }
-                    ] 
+                    ]
                   },
                 ],
               },
@@ -144,7 +146,7 @@ const getAllUsersForChat = async (
         // 👈 If status is "accepted", isConnected is true. Otherwise false.
         isConnected: { $eq: ["$latestStatus", "accepted"] },
         // 👈 If latestStatus exists, return it. Otherwise return "none"
-        connectionStatus: { 
+        connectionStatus: {
           $cond: {
             if: { $ifNull: ["$latestStatus", false] },
             then: "$latestStatus",
@@ -323,6 +325,65 @@ const saveUserPushToken = async (payload: any) => {
   return result;
 };
 
+const getUserStats = async (userId: string) => {
+  if (!mongoose.Types.ObjectId.isValid(userId)) {
+    throw new AppError(httpStatus.BAD_REQUEST, "Invalid user ID.");
+  }
+
+  const userObjectId = new mongoose.Types.ObjectId(userId);
+
+  // Run all queries in parallel
+  const [user, savedCounts, totalQuizTaken] = await Promise.all([
+    // 1. Coins from User model
+    User.findById(userObjectId).select("coins premiumUnlocked isSubscribedUser plan").lean(),
+
+    // 2. Saved items counts (total + by type)
+    SavedItem.aggregate([
+      { $match: { userId: userObjectId } },
+      {
+        $group: {
+          _id: "$itemType",
+          count: { $sum: 1 },
+        },
+      },
+    ]),
+
+    // 3. Total quizzes taken (completed QuizProgress records)
+    QuizProgress.countDocuments({
+      userId: userObjectId,
+      isCompleted: true,
+    }),
+  ]);
+
+  if (!user) {
+    throw new AppError(httpStatus.NOT_FOUND, "User not found");
+  }
+
+  // Normalize saved items counts
+  const savedCountsMap: Record<string, number> = {};
+  savedCounts.forEach((item: any) => {
+    savedCountsMap[item._id] = item.count;
+  });
+
+  const totalSavedItems = savedCounts.reduce(
+    (sum: number, item: any) => sum + item.count,
+    0
+  );
+
+  return {
+    coins: user.coins || 0,
+    isLifetimePremiumMembershipUnlocked: user.premiumUnlocked || false,
+    isSubscribedUser: user.isSubscribedUser || false,
+    subscribedPlan: user.plan || null,
+    savedItems: {
+      total: totalSavedItems,
+      books: savedCountsMap["book"] || 0,
+      audioBooks: savedCountsMap["audioBook"] || 0,
+    },
+    totalQuizTaken,
+  };
+};
+
 export const UserServices = {
   getAllUsers,
   getAllUsersForChat,
@@ -334,5 +395,6 @@ export const UserServices = {
   deleteAccount,
   restoreUsersDeletedAccount,
   assignPagesToUser,
-  saveUserPushToken
+  saveUserPushToken,
+  getUserStats,
 };

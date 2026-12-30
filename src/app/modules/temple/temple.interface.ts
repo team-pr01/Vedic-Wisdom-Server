@@ -61,13 +61,9 @@ export interface TTemple {
     otherInfo?: TOtherInfo;
     media?: TMedia;
     event? : TEvent[];
-
     category: string;
-
     status?: TempleStatus;
-
     createdBy: Types.ObjectId;
-
     createdAt?: Date;
     updatedAt?: Date;
 }

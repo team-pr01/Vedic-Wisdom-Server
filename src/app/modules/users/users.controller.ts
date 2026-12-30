@@ -175,6 +175,19 @@ const savePushToken = catchAsync(async (req, res) => {
   });
 });
 
+const getUserStats = catchAsync(async (req, res) => {
+  const userId = req.user?.userId;
+
+  const result = await UserServices.getUserStats(String(userId));
+
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: "User stats fetched successfully",
+    data: result,
+  });
+});
+
 export const UserControllers = {
   getAllUsers,
   getAllUsersForChat,
@@ -187,4 +200,5 @@ export const UserControllers = {
   restoreUsersDeletedAccount,
   assignPagesToUser,
   savePushToken,
+  getUserStats,
 };

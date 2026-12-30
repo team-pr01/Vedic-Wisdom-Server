@@ -29,6 +29,16 @@ router.get(
   UserControllers.getMe
 );
 
+router.get(
+  "/my-stats",
+ auth(
+    UserRole.user,
+    UserRole.admin,
+    UserRole.moderator,
+  ),
+  UserControllers.getUserStats
+);
+
 router.patch(
   "/suspend/:userId",
   auth(UserRole.admin, UserRole.moderator),

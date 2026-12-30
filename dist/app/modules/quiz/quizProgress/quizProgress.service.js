@@ -88,7 +88,6 @@ const getLeaderboard = (quizId, userId) => __awaiter(void 0, void 0, void 0, fun
             prizeAmount,
             currency: ((_c = quiz.prize) === null || _c === void 0 ? void 0 : _c.currency) || "৳",
             isRewardClaimed: entry.isRewardClaimed || false,
-            // 👇 New field
             paymentStatus: entry.paymentStatus || "pending",
         };
     });
