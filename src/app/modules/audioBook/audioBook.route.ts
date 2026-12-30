@@ -17,7 +17,7 @@ router.post(
 router.get("/other", AudioBookControllers.getAllAudioBooks);
 router.get("/new-arrivals", AudioBookControllers.getNewArrivals);
 router.get("/popular", AudioBookControllers.getMostPopularAudioBooks);
-router.get("/all", auth(UserRole.admin, UserRole.moderator), AudioBookControllers.getAllAudioBooksForAdmin);
+router.get("/all", AudioBookControllers.getAllAudioBooksForAdmin);
 
 router.get("/:audioBookId", AudioBookControllers.getSingleAudioBook);
 
