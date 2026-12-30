@@ -75,7 +75,7 @@ const getMySavedItems = async (userId: string, itemType?: string, skip = 0, limi
     // Populate audioBooks
     const audioBookIds = audioBooks.map((item: any) => item.itemId);
     const populatedAudioBooks = await AudioBook.find({ _id: { $in: audioBookIds } })
-        .select("name category isPremium thumbnailUrl")
+        .select("name category isPremium thumbnailUrl coinPrice")
         .lean();
 
     // Map populated data

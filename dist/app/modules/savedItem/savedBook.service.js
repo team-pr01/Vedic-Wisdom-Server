@@ -78,7 +78,7 @@ const getMySavedItems = (userId_1, itemType_1, ...args_1) => __awaiter(void 0, [
     // Populate audioBooks
     const audioBookIds = audioBooks.map((item) => item.itemId);
     const populatedAudioBooks = yield audioBook_model_1.default.find({ _id: { $in: audioBookIds } })
-        .select("name category isPremium thumbnailUrl")
+        .select("name category isPremium thumbnailUrl coinPrice")
         .lean();
     // Map populated data
     const mappedData = savedItems.map((item) => ({
