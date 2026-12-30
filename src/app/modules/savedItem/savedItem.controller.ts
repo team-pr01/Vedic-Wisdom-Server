@@ -1,6 +1,6 @@
 import httpStatus from "http-status";
 import catchAsync from "../../utils/catchAsync";
-import { SavedItemServices } from "./savedBook.service";
+import { SavedItemServices } from "./savedItem.service";
 import sendResponse from "../../utils/sendResponse";
 
 // Save an item

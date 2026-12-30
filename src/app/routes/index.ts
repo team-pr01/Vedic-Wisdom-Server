@@ -33,7 +33,7 @@ import { QuizRoutes } from "../modules/quiz/quiz.route";
 import { ConversationRoutes } from "../modules/conversation/conversation.route";
 import { CoinPackageRoutes } from "../modules/coin/coinPackage/coinPackage.route";
 import { CoinTransactionRoutes } from "../modules/coin/coinTransaction/coinTransaction.route";
-import { SavedItemRoutes } from "../modules/savedItem/savedBook.routes";
+import { SavedItemRoutes } from "../modules/savedItem/savedItem.routes";
 import { AudioBookPurchaseRoutes } from "../modules/audioBookPurchase/audioBookPurchase.routes";
 import { VedicKnowledgeRoutes } from "../modules/rag/vedicKnowledge/vedicKnowledge.routes";
 import { AIChatRoutes } from "../modules/rag/chat/chat.routes";

@@ -7,7 +7,7 @@ import { deleteImageFromCloudinary, extractPublicId } from "../../utils/deleteIm
 import { sendImageToCloudinary } from "../../utils/sendImageToCloudinary";
 import mongoose, { Types } from "mongoose";
 import { Conversation } from "../conversation/conversation.model";
-import { SavedItem } from "../savedItem/savedBook.model";
+import { SavedItem } from "../savedItem/savedItem.model";
 import { QuizProgress } from "../quiz/quizProgress/quizProgress.model";
 // import AppError from "../../errors/AppError";
 // import httpStatus from "http-status";

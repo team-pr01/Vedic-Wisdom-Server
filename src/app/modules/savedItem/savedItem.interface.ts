@@ -1,6 +1,6 @@
 import { Types } from "mongoose";
 
-export type TItemType = "book" | "audioBook";
+export type TItemType = "book" | "audioBook" | "reels";
 
 export interface TSavedItem {
   _id: Types.ObjectId;

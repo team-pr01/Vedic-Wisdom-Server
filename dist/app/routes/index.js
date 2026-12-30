@@ -35,7 +35,7 @@ const quiz_route_1 = require("../modules/quiz/quiz.route");
 const conversation_route_1 = require("../modules/conversation/conversation.route");
 const coinPackage_route_1 = require("../modules/coin/coinPackage/coinPackage.route");
 const coinTransaction_route_1 = require("../modules/coin/coinTransaction/coinTransaction.route");
-const savedBook_routes_1 = require("../modules/savedItem/savedBook.routes");
+const savedItem_routes_1 = require("../modules/savedItem/savedItem.routes");
 const audioBookPurchase_routes_1 = require("../modules/audioBookPurchase/audioBookPurchase.routes");
 const vedicKnowledge_routes_1 = require("../modules/rag/vedicKnowledge/vedicKnowledge.routes");
 const chat_routes_1 = require("../modules/rag/chat/chat.routes");
@@ -219,7 +219,7 @@ const moduleRoutes = [
     },
     {
         path: "/saved-item",
-        route: savedBook_routes_1.SavedItemRoutes,
+        route: savedItem_routes_1.SavedItemRoutes,
     },
     {
         path: "/ai-chat",

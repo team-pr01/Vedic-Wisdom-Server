@@ -1,5 +1,5 @@
 import { Schema, model } from "mongoose";
-import { TSavedItem } from "./savedBook.interface";
+import { TSavedItem } from "./savedItem.interface";
 
 const SavedItemSchema = new Schema<TSavedItem>(
     {
@@ -16,7 +16,7 @@ const SavedItemSchema = new Schema<TSavedItem>(
         },
         itemType: {
             type: String,
-            enum: ["book", "audioBook"],
+            enum: ["book", "audioBook", "reels"],
             required: true,
         },
     },

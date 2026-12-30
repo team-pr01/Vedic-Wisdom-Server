@@ -45,7 +45,7 @@ const deleteImageFromCloudinary_1 = require("../../utils/deleteImageFromCloudina
 const sendImageToCloudinary_1 = require("../../utils/sendImageToCloudinary");
 const mongoose_1 = __importStar(require("mongoose"));
 const conversation_model_1 = require("../conversation/conversation.model");
-const savedBook_model_1 = require("../savedItem/savedBook.model");
+const savedItem_model_1 = require("../savedItem/savedItem.model");
 const quizProgress_model_1 = require("../quiz/quizProgress/quizProgress.model");
 // import AppError from "../../errors/AppError";
 // import httpStatus from "http-status";
@@ -298,7 +298,7 @@ const getUserStats = (userId) => __awaiter(void 0, void 0, void 0, function* () 
         // 1. Coins from User model
         auth_model_1.User.findById(userObjectId).select("coins premiumUnlocked isSubscribedUser plan").lean(),
         // 2. Saved items counts (total + by type)
-        savedBook_model_1.SavedItem.aggregate([
+        savedItem_model_1.SavedItem.aggregate([
             { $match: { userId: userObjectId } },
             {
                 $group: {

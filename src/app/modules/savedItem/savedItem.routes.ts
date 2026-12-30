@@ -1,6 +1,6 @@
 import express from "express";
 import auth from "../../middlewares/auth";
-import { SavedItemControllers } from "./savedBook.controller";
+import { SavedItemControllers } from "./savedItem.controller";
 import { UserRole } from "../auth/auth.constants";
 
 const router = express.Router();
