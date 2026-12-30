@@ -9,7 +9,7 @@ const router = express.Router();
 
 router.post(
     "/add",
-    auth(UserRole.admin),
+    auth(UserRole.admin, UserRole.moderator),
     multerUpload.single("file"),
     AudioBookControllers.addAudioBook
 );
