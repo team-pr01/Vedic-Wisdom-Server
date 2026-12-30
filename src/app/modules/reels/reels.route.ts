@@ -16,7 +16,7 @@ router.get("/", ReelControllers.getAllReels);
 router.get("/:reelId", ReelControllers.getSingleReelById);
 
 router.patch(
-  "/like/:reelId",
+  "/toggle-like/:reelId",
   auth(
     UserRole.admin,
     UserRole.moderator,

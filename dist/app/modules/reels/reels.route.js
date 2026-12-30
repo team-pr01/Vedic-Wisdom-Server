@@ -13,7 +13,7 @@ const router = express_1.default.Router();
 router.post("/add", (0, auth_1.default)(auth_constants_1.UserRole.admin, auth_constants_1.UserRole.moderator), reels_controller_1.ReelControllers.addReel);
 router.get("/", reels_controller_1.ReelControllers.getAllReels);
 router.get("/:reelId", reels_controller_1.ReelControllers.getSingleReelById);
-router.patch("/like/:reelId", (0, auth_1.default)(auth_constants_1.UserRole.admin, auth_constants_1.UserRole.moderator, auth_constants_1.UserRole.user), reels_controller_1.ReelControllers.toggleLikeReel);
+router.patch("/toggle-like/:reelId", (0, auth_1.default)(auth_constants_1.UserRole.admin, auth_constants_1.UserRole.moderator, auth_constants_1.UserRole.user), reels_controller_1.ReelControllers.toggleLikeReel);
 router.put("/update/:reelId", (0, auth_1.default)(auth_constants_1.UserRole.admin, auth_constants_1.UserRole.moderator), reels_controller_1.ReelControllers.updateReel);
 router.delete("/delete/:reelId", (0, auth_1.default)(auth_constants_1.UserRole.admin, auth_constants_1.UserRole.moderator), reels_controller_1.ReelControllers.deleteReel);
 exports.ReelsRoutes = router;
