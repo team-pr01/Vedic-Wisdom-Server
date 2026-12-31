@@ -3,6 +3,7 @@ import auth from "../../middlewares/auth";
 import { UserRole } from "../auth/auth.constants";
 import { AnnouncementControllers } from "./announcement.controller";
 
+
 const router = express.Router();
 
 // Public route (App fetches the active marquee text)
@@ -21,6 +22,7 @@ router.get(
   AnnouncementControllers.getAllAnnouncements
 );
 
+
 router.patch(
   "/update/:id",
   auth(UserRole.admin, UserRole.moderator),
@@ -37,6 +39,12 @@ router.delete(
   "/delete/:id",
   auth(UserRole.admin, UserRole.moderator),
   AnnouncementControllers.deleteAnnouncement
+);
+
+router.get(
+  "/:id",
+  auth(UserRole.admin, UserRole.moderator),
+  AnnouncementControllers.getSingleAnnouncementById
 );
 
 export const AnnouncementRoutes = router;

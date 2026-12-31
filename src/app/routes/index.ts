@@ -43,8 +43,9 @@ import { QuizProgressRoutes } from "../modules/quiz/quizProgress/quizProgress.ro
 import { MessageRoutes } from "../modules/conversation/message/message.route";
 import { ReportRoutes } from "../modules/conversation/report/report.route";
 import { HeroBannerRoutes } from "../modules/heroBanner/heroBanner.route";
-import { AnnouncementRoutes } from "../modules/Announcement/announcement.route";
+import { AnnouncementRoutes } from "../modules/announcement/announcement.route";
 import { SystemConfigurationRoutes } from "../modules/systemConfiguration/systemConfiguration.route";
+import { LifetimePremiumMembershipRoutes } from "../modules/lifetimePremiumMembership/lifetimePremiumMembership.route";
 
 const router = Router();
 
@@ -230,9 +231,14 @@ const moduleRoutes = [
     route: VedicKnowledgeRoutes,
   },
   {
+    path: "/lifetime-premium-membership",
+    route: LifetimePremiumMembershipRoutes,
+  },
+  {
     path: "/system-configuration",
     route: SystemConfigurationRoutes,
   },
+  
 ];
 
 moduleRoutes.forEach((route) => router.use(route.path, route.route));

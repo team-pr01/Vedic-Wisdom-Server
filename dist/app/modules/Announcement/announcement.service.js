@@ -13,9 +13,10 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.AnnouncementServices = void 0;
-const announcement_model_1 = require("./announcement.model");
 const AppError_1 = __importDefault(require("../../errors/AppError"));
 const http_status_1 = __importDefault(require("http-status"));
+const announcement_model_1 = require("./announcement.model");
+const infinitePaginate_1 = require("../../utils/infinitePaginate");
 // Add announcement
 const addAnnouncement = (payload) => __awaiter(void 0, void 0, void 0, function* () {
     const result = yield announcement_model_1.Announcement.create(payload);
@@ -28,10 +29,16 @@ const getActiveAnnouncements = () => __awaiter(void 0, void 0, void 0, function*
     });
     return result;
 });
-// Get all announcements (for Admin)
-const getAllAnnouncements = () => __awaiter(void 0, void 0, void 0, function* () {
-    const result = yield announcement_model_1.Announcement.find().sort({ createdAt: -1 });
+const getSingleAnnouncementById = (id) => __awaiter(void 0, void 0, void 0, function* () {
+    const result = yield announcement_model_1.Announcement.findById(id);
+    if (!result) {
+        throw new AppError_1.default(http_status_1.default.NOT_FOUND, "Announcement not found");
+    }
     return result;
+});
+// Get all announcements (for Admin)
+const getAllAnnouncements = (...args_1) => __awaiter(void 0, [...args_1], void 0, function* (skip = 0, limit = 10) {
+    return (0, infinitePaginate_1.infinitePaginate)(announcement_model_1.Announcement, {}, skip, limit, []);
 });
 // Update announcement
 const updateAnnouncement = (id, payload) => __awaiter(void 0, void 0, void 0, function* () {
@@ -64,6 +71,7 @@ exports.AnnouncementServices = {
     addAnnouncement,
     getActiveAnnouncements,
     getAllAnnouncements,
+    getSingleAnnouncementById,
     updateAnnouncement,
     deleteAnnouncement,
     toggleAnnouncementStatus,

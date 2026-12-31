@@ -29,12 +29,32 @@ const getActiveAnnouncements = catchAsync(async (req, res) => {
 
 // Get all announcements (for Admin)
 const getAllAnnouncements = catchAsync(async (req, res) => {
-  const result = await AnnouncementServices.getAllAnnouncements();
+  const { skip = "0", limit = "10" } = req.query;
+
+  const result = await AnnouncementServices.getAllAnnouncements(
+    Number(skip),
+    Number(limit)
+  );
 
   sendResponse(res, {
     statusCode: httpStatus.OK,
     success: true,
-    message: "All announcements fetched successfully",
+    message: "Announcements fetched successfully",
+    data: {
+      announcements: result.data,
+      meta: result.meta,
+    },
+  });
+});
+
+const getSingleAnnouncementById = catchAsync(async (req, res) => {
+  const { id } = req.params;
+  const result = await AnnouncementServices.getSingleAnnouncementById(id);
+
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: "Ayurveda fetched successfully.",
     data: result,
   });
 });
@@ -91,6 +111,7 @@ export const AnnouncementControllers = {
   addAnnouncement,
   getActiveAnnouncements,
   getAllAnnouncements,
+  getSingleAnnouncementById,
   updateAnnouncement,
   deleteAnnouncement,
   toggleAnnouncementStatus,

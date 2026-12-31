@@ -1,7 +1,9 @@
-import { Announcement } from "./announcement.model";
 import AppError from "../../errors/AppError";
 import httpStatus from "http-status";
 import { TAnnouncement } from "./announcement.interface";
+import { Announcement } from "./announcement.model";
+import { infinitePaginate } from "../../utils/infinitePaginate";
+
 
 // Add announcement
 const addAnnouncement = async (payload: TAnnouncement) => {
@@ -17,10 +19,23 @@ const getActiveAnnouncements = async () => {
   return result;
 };
 
-// Get all announcements (for Admin)
-const getAllAnnouncements = async () => {
-  const result = await Announcement.find().sort({ createdAt: -1 });
+const getSingleAnnouncementById = async (id: string) => {
+  const result = await Announcement.findById(id);
+  if (!result) {
+    throw new AppError(httpStatus.NOT_FOUND, "Announcement not found");
+  }
   return result;
+};
+
+// Get all announcements (for Admin)
+const getAllAnnouncements = async (skip = 0, limit = 10) => {
+  return infinitePaginate(
+    Announcement,
+    {},
+    skip,
+    limit,
+    [],
+  );
 };
 
 // Update announcement
@@ -70,6 +85,7 @@ export const AnnouncementServices = {
   addAnnouncement,
   getActiveAnnouncements,
   getAllAnnouncements,
+  getSingleAnnouncementById,
   updateAnnouncement,
   deleteAnnouncement,
   toggleAnnouncementStatus,

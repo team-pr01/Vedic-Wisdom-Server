@@ -39,11 +39,25 @@ const getActiveAnnouncements = (0, catchAsync_1.default)((req, res) => __awaiter
 }));
 // Get all announcements (for Admin)
 const getAllAnnouncements = (0, catchAsync_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
-    const result = yield announcement_service_1.AnnouncementServices.getAllAnnouncements();
+    const { skip = "0", limit = "10" } = req.query;
+    const result = yield announcement_service_1.AnnouncementServices.getAllAnnouncements(Number(skip), Number(limit));
     (0, sendResponse_1.default)(res, {
         statusCode: http_status_1.default.OK,
         success: true,
-        message: "All announcements fetched successfully",
+        message: "Announcements fetched successfully",
+        data: {
+            announcements: result.data,
+            meta: result.meta,
+        },
+    });
+}));
+const getSingleAnnouncementById = (0, catchAsync_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
+    const { id } = req.params;
+    const result = yield announcement_service_1.AnnouncementServices.getSingleAnnouncementById(id);
+    (0, sendResponse_1.default)(res, {
+        statusCode: http_status_1.default.OK,
+        success: true,
+        message: "Ayurveda fetched successfully.",
         data: result,
     });
 }));
@@ -88,6 +102,7 @@ exports.AnnouncementControllers = {
     addAnnouncement,
     getActiveAnnouncements,
     getAllAnnouncements,
+    getSingleAnnouncementById,
     updateAnnouncement,
     deleteAnnouncement,
     toggleAnnouncementStatus,

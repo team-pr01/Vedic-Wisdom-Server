@@ -17,4 +17,5 @@ router.get("/", (0, auth_1.default)(auth_constants_1.UserRole.admin, auth_consta
 router.patch("/update/:id", (0, auth_1.default)(auth_constants_1.UserRole.admin, auth_constants_1.UserRole.moderator), announcement_controller_1.AnnouncementControllers.updateAnnouncement);
 router.patch("/status/:id", (0, auth_1.default)(auth_constants_1.UserRole.admin, auth_constants_1.UserRole.moderator), announcement_controller_1.AnnouncementControllers.toggleAnnouncementStatus);
 router.delete("/delete/:id", (0, auth_1.default)(auth_constants_1.UserRole.admin, auth_constants_1.UserRole.moderator), announcement_controller_1.AnnouncementControllers.deleteAnnouncement);
+router.get("/:id", (0, auth_1.default)(auth_constants_1.UserRole.admin, auth_constants_1.UserRole.moderator), announcement_controller_1.AnnouncementControllers.getSingleAnnouncementById);
 exports.AnnouncementRoutes = router;
