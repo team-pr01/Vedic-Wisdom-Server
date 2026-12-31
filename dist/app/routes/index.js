@@ -45,9 +45,9 @@ const quizProgress_routes_1 = require("../modules/quiz/quizProgress/quizProgress
 const message_route_1 = require("../modules/conversation/message/message.route");
 const report_route_1 = require("../modules/conversation/report/report.route");
 const heroBanner_route_1 = require("../modules/heroBanner/heroBanner.route");
-const announcement_route_1 = require("../modules/announcement/announcement.route");
 const systemConfiguration_route_1 = require("../modules/systemConfiguration/systemConfiguration.route");
 const lifetimePremiumMembership_route_1 = require("../modules/lifetimePremiumMembership/lifetimePremiumMembership.route");
+const announcement_route_1 = require("../modules/announcement/announcement.route");
 const router = (0, express_1.Router)();
 const moduleRoutes = [
     {

@@ -43,9 +43,9 @@ import { QuizProgressRoutes } from "../modules/quiz/quizProgress/quizProgress.ro
 import { MessageRoutes } from "../modules/conversation/message/message.route";
 import { ReportRoutes } from "../modules/conversation/report/report.route";
 import { HeroBannerRoutes } from "../modules/heroBanner/heroBanner.route";
-import { AnnouncementRoutes } from "../modules/announcement/announcement.route";
 import { SystemConfigurationRoutes } from "../modules/systemConfiguration/systemConfiguration.route";
 import { LifetimePremiumMembershipRoutes } from "../modules/lifetimePremiumMembership/lifetimePremiumMembership.route";
+import { AnnouncementRoutes } from "../modules/announcement/announcement.route";
 
 const router = Router();
 
