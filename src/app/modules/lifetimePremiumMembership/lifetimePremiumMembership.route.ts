@@ -25,6 +25,12 @@ router.get(
   LifetimePremiumMembershipControllers.getAllApplications
 );
 
+router.get(
+  "/application/:id",
+  auth(UserRole.admin, UserRole.moderator),
+  LifetimePremiumMembershipControllers.getSingleMembershipApplicationById
+);
+
 router.patch(
   "/application/approve/:applicationId",
   auth(UserRole.admin, UserRole.moderator),

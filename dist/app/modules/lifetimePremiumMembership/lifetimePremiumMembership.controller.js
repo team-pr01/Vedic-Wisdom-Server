@@ -17,7 +17,7 @@ const http_status_1 = __importDefault(require("http-status"));
 const catchAsync_1 = __importDefault(require("../../utils/catchAsync"));
 const sendResponse_1 = __importDefault(require("../../utils/sendResponse"));
 const lifetimePremiumMembership_service_1 = require("./lifetimePremiumMembership.service");
-// ---------- User: submit ----------
+// User: submit
 const submitApplication = (0, catchAsync_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
     var _a;
     const userId = (_a = req.user) === null || _a === void 0 ? void 0 : _a.userId;
@@ -29,7 +29,7 @@ const submitApplication = (0, catchAsync_1.default)((req, res) => __awaiter(void
         data: result,
     });
 }));
-// ---------- User: my application ----------
+// User: my application
 const getMyApplication = (0, catchAsync_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
     var _a;
     const userId = (_a = req.user) === null || _a === void 0 ? void 0 : _a.userId;
@@ -41,7 +41,7 @@ const getMyApplication = (0, catchAsync_1.default)((req, res) => __awaiter(void 
         data: result,
     });
 }));
-// ---------- Admin: list ----------
+// Admin: list
 const getAllApplications = (0, catchAsync_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
     const { status, keyword, skip = "0", limit = "10" } = req.query;
     const parsedSkip = Math.max(0, parseInt(String(skip), 10) || 0);
@@ -61,7 +61,18 @@ const getAllApplications = (0, catchAsync_1.default)((req, res) => __awaiter(voi
         },
     });
 }));
-// ---------- Admin: approve ----------
+// Admin: single application (explicit name)
+const getSingleMembershipApplicationById = (0, catchAsync_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
+    const { id } = req.params;
+    const result = yield lifetimePremiumMembership_service_1.LifetimePremiumMembershipServices.getSingleMembershipApplicationById(id);
+    (0, sendResponse_1.default)(res, {
+        statusCode: http_status_1.default.OK,
+        success: true,
+        message: "Application fetched successfully",
+        data: result,
+    });
+}));
+// Admin: approve
 const approveApplication = (0, catchAsync_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
     const { applicationId } = req.params;
     const result = yield lifetimePremiumMembership_service_1.LifetimePremiumMembershipServices.approveApplication(applicationId);
@@ -72,7 +83,7 @@ const approveApplication = (0, catchAsync_1.default)((req, res) => __awaiter(voi
         data: result,
     });
 }));
-// ---------- Admin: reject ----------
+// Admin: reject
 const rejectApplication = (0, catchAsync_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
     const { applicationId } = req.params;
     const { reason } = req.body || {};
@@ -84,7 +95,7 @@ const rejectApplication = (0, catchAsync_1.default)((req, res) => __awaiter(void
         data: result,
     });
 }));
-// ---------- Admin: delete ----------
+// Admin: delete
 const deleteApplication = (0, catchAsync_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
     const { applicationId } = req.params;
     const result = yield lifetimePremiumMembership_service_1.LifetimePremiumMembershipServices.deleteApplication(applicationId);
@@ -99,6 +110,7 @@ exports.LifetimePremiumMembershipControllers = {
     submitApplication,
     getMyApplication,
     getAllApplications,
+    getSingleMembershipApplicationById,
     approveApplication,
     rejectApplication,
     deleteApplication,

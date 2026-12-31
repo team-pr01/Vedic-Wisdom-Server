@@ -76,6 +76,17 @@ const getAllApplications = (...args_1) => __awaiter(void 0, [...args_1], void 0,
         },
     ]);
 });
+// Admin: get single application (explicit name)
+const getSingleMembershipApplicationById = (applicationId) => __awaiter(void 0, void 0, void 0, function* () {
+    if (!(0, mongoose_1.isValidObjectId)(applicationId)) {
+        throw new AppError_1.default(http_status_1.default.BAD_REQUEST, "Invalid application id");
+    }
+    const result = yield lifetimePremiumMembership_mode_1.LifetimePremiumMembership.findById(applicationId).populate("userId");
+    if (!result) {
+        throw new AppError_1.default(http_status_1.default.NOT_FOUND, "Application not found");
+    }
+    return result;
+});
 // Admin: approve
 const approveApplication = (applicationId) => __awaiter(void 0, void 0, void 0, function* () {
     if (!(0, mongoose_1.isValidObjectId)(applicationId)) {
@@ -135,6 +146,7 @@ exports.LifetimePremiumMembershipServices = {
     submitApplication,
     getMyApplication,
     getAllApplications,
+    getSingleMembershipApplicationById,
     approveApplication,
     rejectApplication,
     deleteApplication,

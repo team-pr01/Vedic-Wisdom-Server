@@ -14,6 +14,7 @@ router.post("/submit-application", (0, auth_1.default)(auth_constants_1.UserRole
 router.get("/my-application", (0, auth_1.default)(), lifetimePremiumMembership_controller_1.LifetimePremiumMembershipControllers.getMyApplication);
 // ----- Admin routes -----
 router.get("/applications", (0, auth_1.default)(auth_constants_1.UserRole.admin, auth_constants_1.UserRole.moderator), lifetimePremiumMembership_controller_1.LifetimePremiumMembershipControllers.getAllApplications);
+router.get("/application/:id", (0, auth_1.default)(auth_constants_1.UserRole.admin, auth_constants_1.UserRole.moderator), lifetimePremiumMembership_controller_1.LifetimePremiumMembershipControllers.getSingleMembershipApplicationById);
 router.patch("/application/approve/:applicationId", (0, auth_1.default)(auth_constants_1.UserRole.admin, auth_constants_1.UserRole.moderator), lifetimePremiumMembership_controller_1.LifetimePremiumMembershipControllers.approveApplication);
 router.patch("/application/reject/:applicationId", (0, auth_1.default)(auth_constants_1.UserRole.admin, auth_constants_1.UserRole.moderator), lifetimePremiumMembership_controller_1.LifetimePremiumMembershipControllers.rejectApplication);
 router.delete("/application/delete/:applicationId", (0, auth_1.default)(auth_constants_1.UserRole.admin, auth_constants_1.UserRole.moderator), lifetimePremiumMembership_controller_1.LifetimePremiumMembershipControllers.deleteApplication);

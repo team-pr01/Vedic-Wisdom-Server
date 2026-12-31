@@ -86,6 +86,22 @@ const getAllApplications = async (
     );
 };
 
+// Admin: get single application (explicit name)
+const getSingleMembershipApplicationById = async (applicationId: string) => {
+  if (!isValidObjectId(applicationId)) {
+    throw new AppError(httpStatus.BAD_REQUEST, "Invalid application id");
+  }
+
+  const result = await LifetimePremiumMembership.findById(applicationId).populate(
+    "userId"
+  );
+  if (!result) {
+    throw new AppError(httpStatus.NOT_FOUND, "Application not found");
+  }
+
+  return result;
+};
+
 // Admin: approve
 const approveApplication = async (applicationId: string) => {
     if (!isValidObjectId(applicationId)) {
@@ -159,6 +175,7 @@ export const LifetimePremiumMembershipServices = {
     submitApplication,
     getMyApplication,
     getAllApplications,
+    getSingleMembershipApplicationById,
     approveApplication,
     rejectApplication,
     deleteApplication,

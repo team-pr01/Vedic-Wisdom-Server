@@ -3,7 +3,7 @@ import catchAsync from "../../utils/catchAsync";
 import sendResponse from "../../utils/sendResponse";
 import { LifetimePremiumMembershipServices } from "./lifetimePremiumMembership.service";
 
-// ---------- User: submit ----------
+// User: submit
 const submitApplication = catchAsync(async (req, res) => {
   const userId = req.user?.userId;
   const result = await LifetimePremiumMembershipServices.submitApplication(
@@ -19,7 +19,7 @@ const submitApplication = catchAsync(async (req, res) => {
   });
 });
 
-// ---------- User: my application ----------
+// User: my application
 const getMyApplication = catchAsync(async (req, res) => {
   const userId = req.user?.userId;
   const result = await LifetimePremiumMembershipServices.getMyApplication(
@@ -34,7 +34,7 @@ const getMyApplication = catchAsync(async (req, res) => {
   });
 });
 
-// ---------- Admin: list ----------
+// Admin: list
 const getAllApplications = catchAsync(async (req, res) => {
   const { status, keyword, skip = "0", limit = "10" } = req.query;
 
@@ -66,7 +66,23 @@ const getAllApplications = catchAsync(async (req, res) => {
   });
 });
 
-// ---------- Admin: approve ----------
+// Admin: single application (explicit name)
+const getSingleMembershipApplicationById = catchAsync(async (req, res) => {
+  const { id } = req.params;
+  const result =
+    await LifetimePremiumMembershipServices.getSingleMembershipApplicationById(
+      id
+    );
+
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: "Application fetched successfully",
+    data: result,
+  });
+});
+
+// Admin: approve
 const approveApplication = catchAsync(async (req, res) => {
   const { applicationId } = req.params;
   const result = await LifetimePremiumMembershipServices.approveApplication(
@@ -81,7 +97,7 @@ const approveApplication = catchAsync(async (req, res) => {
   });
 });
 
-// ---------- Admin: reject ----------
+// Admin: reject
 const rejectApplication = catchAsync(async (req, res) => {
   const { applicationId } = req.params;
   const { reason } = req.body || {};
@@ -99,7 +115,7 @@ const rejectApplication = catchAsync(async (req, res) => {
   });
 });
 
-// ---------- Admin: delete ----------
+// Admin: delete
 const deleteApplication = catchAsync(async (req, res) => {
   const { applicationId } = req.params;
   const result =
@@ -117,6 +133,7 @@ export const LifetimePremiumMembershipControllers = {
   submitApplication,
   getMyApplication,
   getAllApplications,
+  getSingleMembershipApplicationById,   
   approveApplication,
   rejectApplication,
   deleteApplication,
