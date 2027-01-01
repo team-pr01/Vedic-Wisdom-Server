@@ -11,6 +11,7 @@ const multer_config_1 = require("../../config/multer.config");
 const auth_constants_1 = require("../auth/auth.constants");
 const router = express_1.default.Router();
 router.post("/add", (0, auth_1.default)(auth_constants_1.UserRole.admin, auth_constants_1.UserRole.moderator), multer_config_1.multerUpload.single("file"), news_controller_1.NewsControllers.addNews);
+router.get("/app", news_controller_1.NewsControllers.getAllNewsForApp);
 router.get("/", news_controller_1.NewsControllers.getAllNews);
 router.get("/trending", news_controller_1.NewsControllers.getAllTrendingNews);
 router.get("/admin", news_controller_1.NewsControllers.getAllNewsForAdmin);

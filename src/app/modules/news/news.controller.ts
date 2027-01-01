@@ -106,6 +106,38 @@ const getAllTrendingNews = catchAsync(async (req, res) => {
   });
 });
 
+const getAllNewsForApp = catchAsync(async (req, res) => {
+  const {
+    keyword,
+    category,
+    languageCode = "en",
+    skip = "0",
+    limit = "10",
+  } = req.query;
+
+  const filters = {
+    keyword: keyword as string,
+    category: category as string,
+    languageCode: languageCode as string,
+  };
+
+  const result = await NewsServices.getAllNewsForApp(
+    filters,
+    Number(skip),
+    Number(limit)
+  );
+
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: "News fetched successfully.",
+    data: {
+      news: result.data,
+      meta: result.meta,
+    },
+  });
+});
+
 // Get Single
 const getSingleNewsById = catchAsync(async (req, res) => {
   const { newsId, languageCode } = req.params;
@@ -200,6 +232,7 @@ export const NewsControllers = {
   getAllNews,
   getAllTrendingNews,
   getAllNewsForAdmin,
+  getAllNewsForApp,
   getSingleNewsById,
   updateNews,
   deleteNews,

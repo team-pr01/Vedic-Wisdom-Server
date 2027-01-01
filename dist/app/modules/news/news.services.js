@@ -153,6 +153,63 @@ const getAllTrendingNews = (...args_1) => __awaiter(void 0, [...args_1], void 0,
     });
     return result;
 });
+// Just used in app
+const getAllNewsForApp = (...args_1) => __awaiter(void 0, [...args_1], void 0, function* (filters = {}, skip = 0, limit = 10) {
+    const query = {};
+    const languageCode = filters.languageCode || "en";
+    // CATEGORY FILTER
+    if (filters.category) {
+        query.category = { $regex: `^${filters.category.trim()}$`, $options: "i" };
+    }
+    // KEYWORD SEARCH (title + content + tags)
+    if (filters.keyword) {
+        query.$or = [
+            {
+                [`translations.${languageCode}.title`]: {
+                    $regex: filters.keyword,
+                    $options: "i",
+                },
+            },
+            {
+                [`translations.${languageCode}.content`]: {
+                    $regex: filters.keyword,
+                    $options: "i",
+                },
+            },
+            {
+                [`translations.${languageCode}.tags`]: {
+                    $elemMatch: {
+                        $regex: filters.keyword,
+                        $options: "i",
+                    },
+                },
+            },
+        ];
+    }
+    const result = yield (0, infinitePaginate_1.infinitePaginate)(news_model_1.default, query, skip, limit, []);
+    // Transform response → return only selected language
+    result.data = result.data.map((news) => {
+        const translation = news.translations.get(languageCode) ||
+            news.translations.get("en");
+        const languages = Array.from(news.translations.keys());
+        return {
+            _id: news._id,
+            imageUrl: news.imageUrl,
+            category: news.category,
+            likes: news.likes,
+            likedBy: news.likedBy,
+            views: news.views,
+            languages,
+            createdAt: news.createdAt,
+            title: (translation === null || translation === void 0 ? void 0 : translation.title) || "",
+            overview: (translation === null || translation === void 0 ? void 0 : translation.overview) || "",
+            content: (translation === null || translation === void 0 ? void 0 : translation.content) || "",
+            tags: (translation === null || translation === void 0 ? void 0 : translation.tags) || [],
+            isTrending: news.isTrending || false,
+        };
+    });
+    return result;
+});
 const getAllNewsForAdmin = (...args_1) => __awaiter(void 0, [...args_1], void 0, function* (filters = {}, skip = 0, limit = 10) {
     const query = {};
     const languageCode = filters.languageCode || "en";
@@ -346,6 +403,7 @@ exports.NewsServices = {
     addNews,
     getAllNews,
     getAllTrendingNews,
+    getAllNewsForApp,
     getAllNewsForAdmin,
     getSingleNewsById,
     updateNews,

@@ -195,6 +195,83 @@ const getAllTrendingNews = async (
   return result;
 };
 
+// Just used in app
+const getAllNewsForApp = async (
+  filters: any = {},
+  skip = 0,
+  limit = 10
+) => {
+  const query: any = {};
+
+  const languageCode = filters.languageCode || "en";
+
+  // CATEGORY FILTER
+  if (filters.category) {
+    query.category = { $regex: `^${filters.category.trim()}$`, $options: "i" };
+  }
+
+  // KEYWORD SEARCH (title + content + tags)
+  if (filters.keyword) {
+    query.$or = [
+      {
+        [`translations.${languageCode}.title`]: {
+          $regex: filters.keyword,
+          $options: "i",
+        },
+      },
+      {
+        [`translations.${languageCode}.content`]: {
+          $regex: filters.keyword,
+          $options: "i",
+        },
+      },
+      {
+        [`translations.${languageCode}.tags`]: {
+          $elemMatch: {
+            $regex: filters.keyword,
+            $options: "i",
+          },
+        },
+      },
+    ];
+  }
+
+  const result = await infinitePaginate(
+    News,
+    query,
+    skip,
+    limit,
+    []
+  );
+
+  // Transform response → return only selected language
+  result.data = result.data.map((news: any) => {
+    const translation =
+      news.translations.get(languageCode) ||
+      news.translations.get("en");
+
+    const languages = Array.from(news.translations.keys());
+
+    return {
+      _id: news._id,
+      imageUrl: news.imageUrl,
+      category: news.category,
+      likes: news.likes,
+      likedBy: news.likedBy,
+      views: news.views,
+      languages,
+      createdAt: news.createdAt,
+      title: translation?.title || "",
+      overview: translation?.overview || "",
+      content: translation?.content || "",
+      tags: translation?.tags || [],
+      isTrending: news.isTrending || false,
+    };
+  });
+
+  return result;
+};
+
 const getAllNewsForAdmin = async (
   filters: any = {},
   skip = 0,
@@ -471,6 +548,7 @@ export const NewsServices = {
   addNews,
   getAllNews,
   getAllTrendingNews,
+  getAllNewsForApp,
   getAllNewsForAdmin,
   getSingleNewsById,
   updateNews,

@@ -13,6 +13,7 @@ router.post(
   NewsControllers.addNews
 );
 
+router.get("/app", NewsControllers.getAllNewsForApp);
 router.get("/", NewsControllers.getAllNews);
 router.get("/trending", NewsControllers.getAllTrendingNews); 
 router.get("/admin", NewsControllers.getAllNewsForAdmin); 
